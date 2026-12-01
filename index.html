@@ -1405,6 +1405,55 @@ body.rtl .lang-menu { right: auto; left: 0; transform-origin: top left; }
   .mp-category-card .mp-cat-img { height: 90px; }
 }
 
+/* ===== Botão Marketplace neon ===== */
+.cyber-btn.marketplace-neon {
+  border: 1.5px solid #a855f7;
+  background: rgba(168, 85, 247, 0.08);
+  color: #e0e5ff;
+  box-shadow: 0 0 12px rgba(168, 85, 247, 0.35), inset 0 0 12px rgba(168, 85, 247, 0.08);
+  position: relative;
+  overflow: hidden;
+}
+.cyber-btn.marketplace-neon::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(120deg, transparent 30%, rgba(0, 242, 255, 0.25) 50%, transparent 70%);
+  transform: translateX(-100%);
+  transition: transform 0.6s ease;
+  pointer-events: none;
+  z-index: 0;
+}
+.cyber-btn.marketplace-neon > * { position: relative; z-index: 1; }
+.cyber-btn.marketplace-neon:hover::before { transform: translateX(100%); }
+@media (hover: hover) and (pointer: fine) {
+  .cyber-btn.marketplace-neon:hover {
+    background: linear-gradient(95deg, #a855f7, #00f2ff);
+    border-color: #00f2ff;
+    color: #0a0f1e;
+    box-shadow: 0 0 28px rgba(0, 242, 255, 0.7), 0 0 50px rgba(168, 85, 247, 0.4);
+    transform: translateY(-2px);
+  }
+  .cyber-btn.marketplace-neon:hover i { color: #0a0f1e; }
+}
+.cyber-btn.marketplace-neon:active { transform: scale(0.97); }
+.cyber-btn.marketplace-neon i {
+  color: #00f2ff;
+  filter: drop-shadow(0 0 6px rgba(0, 242, 255, 0.8));
+  transition: color 0.2s ease;
+}
+
+/* ===== Modal de categorias / marcas ===== */
+.mp-header-icon { font-size: 3rem; color: #a855f7; text-shadow: 0 0 20px rgba(168,85,247,.8), 0 0 40px rgba(0,242,255,.3); }
+.mp-title { color: #e0e5ff; font-size: 1.3rem; letter-spacing: 2px; margin-top: .3rem; text-shadow: 0 0 14px rgba(0,242,255,.5); }
+.mp-partners-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: .6rem; margin-top: 1rem; max-height: 50vh; overflow-y: auto; }
+.mp-partner-card { background: #010518; border: 1px solid rgba(168,85,247,.35); border-radius: 1rem; padding: .8rem; text-align: center; transition: all .3s ease; }
+.mp-partner-card:hover { border-color: #00f2ff; box-shadow: 0 0 18px rgba(0,242,255,.35); transform: translateY(-2px); }
+.mp-partner-card img { width: 56px; height: 56px; object-fit: cover; border-radius: .6rem; margin: 0 auto .4rem; display: block; }
+.mp-partner-name { font-size: .7rem; font-weight: 700; color: #00f2ff; }
+.mp-partner-desc { font-size: .5rem; opacity: .7; margin: .2rem 0 .5rem; }
+.mp-partners-empty { grid-column: 1 / -1; text-align: center; padding: 1.5rem .5rem; font-size: .65rem; color: #a855f7; opacity: .85; }
+  
   </style>
 </head>
 <body>
@@ -2016,6 +2065,24 @@ body.rtl .lang-menu { right: auto; left: 0; transform-origin: top left; }
   </div>
 </div>
 
+<!-- ===== MARKETPLACE CATEGORY ===== -->
+<div id="marketplaceCategoryModal" class="modal-overlay">
+  <div class="modal-content" style="max-width:700px;">
+    <i id="mpCategoryIcon" class="fas fa-store mp-header-icon"></i>
+    <h2 class="mp-title" id="mpCategoryTitle">---</h2>
+    <p style="font-size:0.55rem; opacity:0.7; margin:0.3rem 0;" id="mpCategoryDesc"></p>
+    <div id="mpPartnersList" class="mp-partners-grid"></div>
+    <div style="display:flex; gap:0.4rem; margin-top:1rem;">
+      <button class="cyber-btn back" style="flex:1;" onclick="backToMarketplaceCategories()">
+        <i class="fas fa-arrow-left"></i> <span id="mpBackText">Back</span>
+      </button>
+      <button class="cyber-btn mp-close-btn" style="flex:1; margin-top:0; width:auto;" onclick="closeMarketplaceCategory()">
+        <i class="fas fa-times"></i> <span id="mpCatCloseText2">Close</span>
+      </button>
+    </div>
+  </div>
+</div>
+
 <!-- ===== MARKETPLACE MODAL ===== -->
 <div id="marketplaceModal" class="modal-overlay">
   <div class="modal-content" style="max-width:700px;">
@@ -2441,6 +2508,7 @@ body.rtl .lang-menu { right: auto; left: 0; transform-origin: top left; }
         <button id="tipsDashboardBtn" class="cyber-btn tip small"><i class="fas fa-gift"></i> <span id="tipsDashBtnLabel">Tips</span></button>
         <button id="createTokenBtn" class="cyber-btn create-token small"><i class="fas fa-coins"></i> <span id="tokenBtnLabel">Token</span></button>
         <button id="marketplaceBtn" class="cyber-btn marketplace small"><i class="fas fa-store"></i></button>
+        <button id="mpNeonBtn" class="cyber-btn marketplace-neon small" onclick="showMarketplaceCategories()"><i class="fas fa-store"></i><span id="marketplaceBtnText">Marketplace</span></button>
         <button id="lockWalletBtn" class="cyber-btn lock small"><i class="fas fa-lock"></i> <span id="lockBtnLabel">Lock</span></button>
         <button id="analyticsBtn" class="cyber-btn analytics small"><i class="fas fa-chart-line"></i></button>
         <button id="settingsBtn" class="cyber-btn settings small"><i class="fas fa-cog"></i></button>
@@ -4980,6 +5048,80 @@ function refreshMarketplace() {
 }
 
 // ================================================================
+// ============ MARKETPLACE POR CATEGORIAS ========================
+// ================================================================
+
+// Adicione só marcas que realmente aceitam BRD:
+// { name:'Nome', desc:'Descrição curta', url:'https://...', logo:'https://...' }
+const MARKETPLACE_PARTNERS = {
+    food: [], shopping: [], automotive: [], jewelry: [], electronics: []
+};
+
+function escapeHtml(str) {
+    return String(str ?? '').replace(/[&<>"']/g, c => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[c]));
+}
+
+function showMarketplaceCategories() {
+    document.getElementById('marketplaceCategoriesModal').style.display = 'flex';
+}
+function closeMarketplaceCategories() {
+    document.getElementById('marketplaceCategoriesModal').style.display = 'none';
+}
+
+function openMarketplaceCategory(key) {
+    const card = document.querySelector(`.mp-category-card[onclick="openMarketplaceCategory('${key}')"]`);
+    const name = card?.querySelector('.mp-cat-name')?.innerText || key;
+    const desc = card?.querySelector('.mp-cat-desc')?.innerText || '';
+    const iconClass = [...(card?.querySelector('.mp-cat-icon')?.classList || [])]
+        .find(c => c.startsWith('fa-')) || 'fa-store';
+
+    document.getElementById('mpCategoryTitle').innerText = name.toUpperCase();
+    document.getElementById('mpCategoryDesc').innerText = desc;
+    document.getElementById('mpCategoryIcon').className = `fas ${iconClass} mp-header-icon`;
+
+    const list = document.getElementById('mpPartnersList');
+    const partners = MARKETPLACE_PARTNERS[key] || [];
+    const t = Object.assign({}, translations.en, translations[currentLang] || {});
+
+    if (partners.length === 0) {
+        list.innerHTML = `<div class="mp-partners-empty">${escapeHtml(t.mpComingSoon)}</div>`;
+    } else {
+        list.innerHTML = partners.map(p => {
+            const okUrl = /^https:\/\//i.test(p.url || '');
+            const okLogo = /^https:\/\//i.test(p.logo || '');
+            return `<div class="mp-partner-card">
+                ${okLogo ? `<img src="${escapeHtml(p.logo)}" alt="${escapeHtml(p.name)}" loading="lazy">` : ''}
+                <div class="mp-partner-name">${escapeHtml(p.name)}</div>
+                <div class="mp-partner-desc">${escapeHtml(p.desc || '')}</div>
+                ${okUrl ? `<a href="${escapeHtml(p.url)}" target="_blank" rel="noopener noreferrer" class="cyber-btn marketplace-neon small" style="text-decoration:none;width:100%;"><i class="fas fa-external-link-alt"></i> Visit</a>` : ''}
+            </div>`;
+        }).join('');
+    }
+
+    closeMarketplaceCategories();
+    document.getElementById('marketplaceCategoryModal').style.display = 'flex';
+}
+
+function backToMarketplaceCategories() {
+    document.getElementById('marketplaceCategoryModal').style.display = 'none';
+    showMarketplaceCategories();
+}
+function closeMarketplaceCategory() {
+    document.getElementById('marketplaceCategoryModal').style.display = 'none';
+}
+
+// Esc fecha os modais do marketplace
+document.addEventListener('keydown', function(e) {
+    if (e.key !== 'Escape') return;
+    ['marketplaceCategoriesModal', 'marketplaceCategoryModal'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.style.display = 'none';
+    });
+});
+
+// ================================================================
 // ==================== NFT FUNÇÕES ===============================
 // ================================================================
 
@@ -6716,6 +6858,19 @@ const translations = {
     }
 };
 
+const marketplaceTranslations = {
+    en: { marketplaceBtnText: "Marketplace", mpCatTitle: "🛒 MARKETPLACE", mpCatDesc: "Discover brands that accept BradiCoin (BRD)", mpCatCloseText: "Close", mpCatCloseText2: "Close", mpBackText: "Back", mpComingSoon: "🚀 Partner brands coming soon in this category!" },
+    pt: { marketplaceBtnText: "Marketplace", mpCatTitle: "🛒 MARKETPLACE", mpCatDesc: "Descubra marcas que aceitam BradiCoin (BRD)", mpCatCloseText: "Fechar", mpCatCloseText2: "Fechar", mpBackText: "Voltar", mpComingSoon: "🚀 Marcas parceiras em breve nesta categoria!" },
+    es: { marketplaceBtnText: "Marketplace", mpCatTitle: "🛒 MARKETPLACE", mpCatDesc: "Descubre marcas que aceptan BradiCoin (BRD)", mpCatCloseText: "Cerrar", mpCatCloseText2: "Cerrar", mpBackText: "Volver", mpComingSoon: "🚀 ¡Marcas asociadas próximamente en esta categoría!" },
+    ar: { marketplaceBtnText: "السوق", mpCatTitle: "🛒 السوق", mpCatDesc: "اكتشف العلامات التجارية التي تقبل BradiCoin (BRD)", mpCatCloseText: "إغلاق", mpCatCloseText2: "إغلاق", mpBackText: "رجوع", mpComingSoon: "🚀 علامات تجارية شريكة قريبًا في هذه الفئة!" },
+    de: { marketplaceBtnText: "Marktplatz", mpCatTitle: "🛒 MARKTPLATZ", mpCatDesc: "Entdecken Sie Marken, die BradiCoin (BRD) akzeptieren", mpCatCloseText: "Schließen", mpCatCloseText2: "Schließen", mpBackText: "Zurück", mpComingSoon: "🚀 Partnermarken bald in dieser Kategorie!" },
+    it: { marketplaceBtnText: "Marketplace", mpCatTitle: "🛒 MARKETPLACE", mpCatDesc: "Scopri i marchi che accettano BradiCoin (BRD)", mpCatCloseText: "Chiudi", mpCatCloseText2: "Chiudi", mpBackText: "Indietro", mpComingSoon: "🚀 Marchi partner in arrivo in questa categoria!" },
+    fr: { marketplaceBtnText: "Marketplace", mpCatTitle: "🛒 MARKETPLACE", mpCatDesc: "Découvrez les marques qui acceptent BradiCoin (BRD)", mpCatCloseText: "Fermer", mpCatCloseText2: "Fermer", mpBackText: "Retour", mpComingSoon: "🚀 Marques partenaires bientôt dans cette catégorie !" },
+    ru: { marketplaceBtnText: "Маркетплейс", mpCatTitle: "🛒 МАРКЕТПЛЕЙС", mpCatDesc: "Откройте для себя бренды, принимающие BradiCoin (BRD)", mpCatCloseText: "Закрыть", mpCatCloseText2: "Закрыть", mpBackText: "Назад", mpComingSoon: "🚀 Бренды-партнёры скоро появятся в этой категории!" },
+    ko: { marketplaceBtnText: "마켓플레이스", mpCatTitle: "🛒 마켓플레이스", mpCatDesc: "BradiCoin(BRD)을 받는 브랜드를 찾아보세요", mpCatCloseText: "닫기", mpCatCloseText2: "닫기", mpBackText: "뒤로", mpComingSoon: "🚀 이 카테고리의 파트너 브랜드가 곧 추가됩니다!" }
+};
+Object.keys(marketplaceTranslations).forEach(l => Object.assign(translations[l], marketplaceTranslations[l]));
+
 function updateLanguage() {
     // Fallback: se faltar uma chave no idioma atual, usa a do inglês
     const t = Object.assign({}, translations.en, translations[currentLang] || {});
@@ -7662,6 +7817,13 @@ async function enableBiometric() {
 
 async function setupBiometricFromSettings() {
     await openBiometricSetupModal();
+}
+
+function refreshSettingsBiometricLabel() {
+    const el = document.getElementById('settingsBiometric');
+    if (!el) return;
+    const enabled = storage.getItem('bradicoin_biometric_enabled') === 'true';
+    el.innerText = enabled ? 'Disable Biometrics' : 'Enable Biometrics';
 }
 
 // ================================================================
