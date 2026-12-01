@@ -1254,6 +1254,157 @@ body.rtl .lang-menu { right: auto; left: 0; transform-origin: top left; }
   -webkit-text-fill-color: #4a5568 !important;
 }
 
+/* ===================== MARKETPLACE CYBERPUNK v3 ===================== */
+
+/* Grid de categorias */
+.mp-categories-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 0.7rem;
+  margin: 1rem 0;
+}
+
+/* Card de categoria */
+.mp-category-card {
+  position: relative;
+  border-radius: 1rem;
+  overflow: hidden;
+  border: 1.5px solid rgba(168, 85, 247, 0.5);
+  background: #010518;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 0 12px rgba(168, 85, 247, 0.2);
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.mp-category-card:hover {
+  border-color: #00f2ff;
+  transform: translateY(-3px);
+  box-shadow: 0 0 22px rgba(0, 242, 255, 0.5),
+              0 0 40px rgba(168, 85, 247, 0.3);
+}
+
+.mp-category-card:active {
+  transform: scale(0.97);
+}
+
+/* IMAGEM PEQUENA NO TOPO — 80px fixo */
+.mp-category-card .mp-cat-img {
+  width: 100%;
+  height: 80px;
+  object-fit: cover;
+  display: block;
+  border-bottom: 1px solid rgba(168, 85, 247, 0.35);
+  transition: filter 0.3s ease;
+  filter: brightness(0.85) saturate(1.1);
+}
+
+.mp-category-card:hover .mp-cat-img {
+  filter: brightness(1.1) saturate(1.3);
+}
+
+/* Overlay removido — não é mais necessário */
+.mp-category-card .mp-cat-overlay { display: none; }
+
+/* Conteúdo embaixo da imagem */
+.mp-category-card .mp-cat-content {
+  padding: 0.5rem 0.6rem 0.6rem;
+  text-align: left;
+  position: relative;
+}
+
+.mp-category-card .mp-cat-icon {
+  font-size: 1rem;
+  color: #00f2ff;
+  text-shadow: 0 0 10px rgba(0, 242, 255, 0.9);
+  margin-bottom: 0.2rem;
+  display: inline-block;
+  transition: transform 0.3s ease;
+}
+
+.mp-category-card:hover .mp-cat-icon {
+  transform: scale(1.15) rotate(-5deg);
+}
+
+.mp-category-card .mp-cat-name {
+  font-size: 0.75rem;
+  font-weight: 800;
+  color: #e0e5ff;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  text-shadow: 0 0 10px rgba(168, 85, 247, 0.6);
+}
+
+.mp-category-card .mp-cat-desc {
+  font-size: 0.42rem;
+  color: #a855f7;
+  margin-top: 0.15rem;
+  letter-spacing: 0.3px;
+  line-height: 1.3;
+}
+
+/* Badge BRD ✓ */
+.mp-category-card .mp-cat-badge {
+  position: absolute;
+  top: 0.4rem;
+  right: 0.4rem;
+  z-index: 2;
+  background: rgba(0, 242, 255, 0.18);
+  border: 1px solid #00f2ff;
+  color: #00f2ff;
+  font-size: 0.38rem;
+  padding: 0.1rem 0.4rem;
+  border-radius: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  box-shadow: 0 0 8px rgba(0, 242, 255, 0.5);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+/* Botão CLOSE neon */
+.mp-close-btn {
+  width: 100%;
+  margin-top: 1rem;
+  border: 1.5px solid #ff0055;
+  background: rgba(255, 0, 85, 0.08);
+  color: #ff0055;
+  box-shadow: 0 0 14px rgba(255, 0, 85, 0.3);
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.mp-close-btn:hover {
+  background: #ff0055;
+  color: #0a0f1e;
+  box-shadow: 0 0 28px rgba(255, 0, 85, 0.7);
+  border-color: #ff0055;
+}
+
+.mp-close-btn i {
+  filter: drop-shadow(0 0 6px rgba(255, 0, 85, 0.8));
+}
+
+/* Responsivo */
+@media (max-width: 640px) {
+  .mp-categories-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem;
+  }
+  .mp-category-card .mp-cat-img { height: 65px; }
+  .mp-category-card .mp-cat-name { font-size: 0.65rem; }
+  .mp-category-card .mp-cat-icon { font-size: 0.85rem; }
+  .mp-category-card .mp-cat-desc { font-size: 0.38rem; }
+}
+
+@media (max-width: 380px) {
+  .mp-categories-grid { grid-template-columns: 1fr; }
+  .mp-category-card .mp-cat-img { height: 90px; }
+}
+
   </style>
 </head>
 <body>
@@ -1773,6 +1924,95 @@ body.rtl .lang-menu { right: auto; left: 0; transform-origin: top left; }
     </div>
     
     <button id="closeReceiveModalBtn" class="cyber-btn primary" style="width:100%; margin-top:0.5rem;"><i class="fas fa-times"></i> <span id="closeReceiveText">Close</span></button>
+  </div>
+</div>
+
+<!-- ===== MARKETPLACE CATEGORIES MODAL ===== -->
+<div id="marketplaceCategoriesModal" class="modal-overlay">
+  <div class="modal-content" style="max-width:760px;">
+
+    <i class="fas fa-store mp-header-icon"></i>
+
+    <h2 class="mp-title" id="mpCatTitle">🛒 MARKETPLACE</h2>
+    <p style="font-size:0.55rem; opacity:0.7; margin:0.3rem 0;" id="mpCatDesc">
+      Discover brands that accept BradiCoin (BRD)
+    </p>
+
+    <div class="mp-categories-grid">
+
+      <!-- FOOD -->
+      <div class="mp-category-card" onclick="openMarketplaceCategory('food')">
+        <img class="mp-cat-img"
+             src="https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=400&q=70"
+             alt="Food" loading="lazy">
+        <span class="mp-cat-badge">BRD ✓</span>
+        <div class="mp-cat-content">
+          <i class="fas fa-utensils mp-cat-icon"></i>
+          <div class="mp-cat-name">Food</div>
+          <div class="mp-cat-desc">Restaurants · Cafés · Delivery</div>
+        </div>
+      </div>
+
+      <!-- SHOPPING -->
+      <div class="mp-category-card" onclick="openMarketplaceCategory('shopping')">
+        <img class="mp-cat-img"
+             src="https://images.unsplash.com/photo-1483985988355-763728e1935b?w=400&q=70"
+             alt="Shopping" loading="lazy">
+        <span class="mp-cat-badge">BRD ✓</span>
+        <div class="mp-cat-content">
+          <i class="fas fa-shopping-bag mp-cat-icon"></i>
+          <div class="mp-cat-name">Shopping</div>
+          <div class="mp-cat-desc">Fashion · Retail · Stores</div>
+        </div>
+      </div>
+
+      <!-- AUTOMOTIVE -->
+      <div class="mp-category-card" onclick="openMarketplaceCategory('automotive')">
+        <img class="mp-cat-img"
+             src="https://images.unsplash.com/photo-1544829099-b9a0c07fad1a?w=500&q=70"
+             alt="Automotive Supercar" loading="lazy">
+        <span class="mp-cat-badge">BRD ✓</span>
+        <div class="mp-cat-content">
+          <i class="fas fa-car-side mp-cat-icon"></i>
+          <div class="mp-cat-name">Automotive</div>
+          <div class="mp-cat-desc">Cars · Supercars · Parts</div>
+        </div>
+      </div>
+
+      <!-- JEWELRY -->
+      <div class="mp-category-card" onclick="openMarketplaceCategory('jewelry')">
+        <img class="mp-cat-img"
+             src="https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?w=400&q=70"
+             alt="Jewelry" loading="lazy">
+        <span class="mp-cat-badge">BRD ✓</span>
+        <div class="mp-cat-content">
+          <i class="fas fa-gem mp-cat-icon"></i>
+          <div class="mp-cat-name">Jewelry</div>
+          <div class="mp-cat-desc">Gold · Diamonds · Luxury</div>
+        </div>
+      </div>
+
+      <!-- ELECTRONICS -->
+      <div class="mp-category-card" onclick="openMarketplaceCategory('electronics')">
+        <img class="mp-cat-img"
+             src="https://images.unsplash.com/photo-1498049794561-7780e7231661?w=400&q=70"
+             alt="Electronics" loading="lazy">
+        <span class="mp-cat-badge">BRD ✓</span>
+        <div class="mp-cat-content">
+          <i class="fas fa-mobile-alt mp-cat-icon"></i>
+          <div class="mp-cat-name">Electronics</div>
+          <div class="mp-cat-desc">Phones · PCs · Gadgets</div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- BOTÃO CLOSE -->
+    <button class="cyber-btn mp-close-btn" onclick="closeMarketplaceCategories()">
+      <i class="fas fa-times"></i>
+      <span id="mpCatCloseText">Close</span>
+    </button>
+
   </div>
 </div>
 
