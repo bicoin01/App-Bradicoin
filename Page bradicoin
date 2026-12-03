@@ -2,14 +2,29 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0a0f1e">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="BradiCoin">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="format-detection" content="telephone=no">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="apple-touch-icon" href="./logo-small.png">
   <title>BradiCoin | Secure Crypto Wallet</title>
-  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"></noscript>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.2.0/crypto-js.min.js"></script>
   
   <!-- ===== BIBLIOTECAS ===== -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.2.0/crypto-js.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/elliptic@6.5.4/dist/elliptic.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/elliptic/6.5.4/elliptic.min.js"></script>
+<script>
+  if (typeof window.elliptic === 'undefined' && typeof elliptic !== 'undefined') {
+    window.elliptic = elliptic;
+  }
+  console.log('✅ elliptic:', typeof window.elliptic, '| ec:', typeof window.elliptic?.ec);
+</script>
   <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
 
@@ -229,44 +244,98 @@ window.WORD_LIST = WORD_LIST
 <script src="./crypto.js"></script>
   
   <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-    body {
-      font-family: 'Orbitron', monospace;
-      background: radial-gradient(circle at 20% 30%, #0a0f1e, #03050b);
-      color: #e0e5ff;
-      min-height: 100vh;
-      padding: 1.5rem;
-    }
+    * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    :root {
+      --font-min: 0.75rem;      /* 12px — mínimo legível no celular */
+      --font-min-btn: 0.7rem;   /* 11.2px — mínimo para botões */
+      --touch-min: 44px;        /* Área mínima de toque (padrão WCAG) */
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-left: env(safe-area-inset-left, 0px);
+      --safe-right: env(safe-area-inset-right, 0px);
+   }
+
+   html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+   }
+
+   body {
+       font-family: 'Orbitron', monospace;
+       background: radial-gradient(circle at 20% 30%, #0a0f1e, #03050b);
+       color: #e0e5ff;
+       min-height: 100vh;
+      min-height: 100dvh;
+      padding: calc(1.5rem + var(--safe-top)) 
+             calc(1.5rem + var(--safe-right))
+             calc(1.5rem + var(--safe-bottom))
+             calc(1.5rem + var(--safe-left));
+      overflow-x: hidden;
+   }
+  
     body.rtl { direction: rtl; text-align: right; }
     .container { max-width: 1400px; margin: 0 auto; }
     
     .neon-card {
-      background: rgba(8, 12, 26, 0.85);
-      backdrop-filter: blur(12px);
-      border-radius: 2rem;
-      border: 1px solid #a855f7;
-      box-shadow: 0 0 20px rgba(168, 85, 247, 0.3);
-      padding: 1.5rem;
-      transition: all 0.3s ease;
+        background: rgba(8, 12, 26, 0.92);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border-radius: 2rem;
+        border: 1px solid #a855f7;
+        box-shadow: 0 0 20px rgba(168, 85, 247, 0.3);
+        padding: 1.5rem;
+        transition: all 0.3s ease;
     }
+
+    @supports not (backdrop-filter: blur(12px)) {
+        .neon-card { background: rgba(8, 12, 26, 0.98); }
+    }
+    
     .neon-card:hover { box-shadow: 0 0 40px rgba(168, 85, 247, 0.5); transform: translateY(-2px); }
     
     .cyber-btn {
-      background: rgba(0,0,0,0.6);
-      border: 1.5px solid #a855f7;
-      color: #e0e5ff;
-      font-family: 'Orbitron', monospace;
-      font-weight: 600;
-      padding: 0.7rem 1.5rem;
-      border-radius: 2rem;
-      cursor: pointer;
-      transition: all 0.2s;
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 0.75rem;
+        background: rgba(0,0,0,0.6);
+        border: 1.5px solid #a855f7;
+        color: #e0e5ff;
+        font-family: 'Orbitron', monospace;
+        font-weight: 600;
+        padding: 0.7rem 1.5rem;
+        border-radius: 2rem;
+        cursor: pointer;
+        transition: all 0.2s;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        font-size: var(--font-min-btn);
+        min-height: var(--touch-min);
+        min-width: var(--touch-min);
+        touch-action: manipulation;
+        -webkit-user-select: none;
+        user-select: none;
     }
-    .cyber-btn:hover { background: #a855f7; border-color: #00f2ff; transform: translateY(-2px); box-shadow: 0 0 20px rgba(168, 85, 247, 0.4); }
+
+    @media (hover: hover) and (pointer: fine) {
+        .cyber-btn:hover { 
+            background: #a855f7; 
+            border-color: #00f2ff; 
+            transform: translateY(-2px); 
+            box-shadow: 0 0 20px rgba(168, 85, 247, 0.4); 
+        }
+    }
+
+   .cyber-btn:active {
+       transform: scale(0.97);
+       filter: brightness(1.2);
+       transition: transform 0.05s ease;
+   }
+
+   .cyber-btn:disabled {
+       opacity: 0.5;
+       cursor: not-allowed;
+       pointer-events: none;
+    }
     .cyber-btn.primary { background: linear-gradient(95deg, #a855f7, #3b82f6); border: none; }
     .cyber-btn.primary:hover { background: linear-gradient(95deg, #b855ff, #4b92ff); }
     .cyber-btn.danger { border-color: #ff0055; }
@@ -281,7 +350,12 @@ window.WORD_LIST = WORD_LIST
     .cyber-btn.tip:hover { background: #ff6b9d; color: #0a0f1e; }
     .cyber-btn.marketplace { border-color: #ff6b6b; }
     .cyber-btn.marketplace:hover { background: #ff6b6b; color: #0a0f1e; }
-    .cyber-btn.small { padding: 0.3rem 0.8rem; font-size: 0.55rem; }
+    .cyber-btn.small { 
+    padding: 0.5rem 0.9rem; 
+    font-size: var(--font-min-btn);
+    min-height: 36px;
+    min-width: 36px;
+   }
     .cyber-btn.back { border-color: #00f2ff; }
     .cyber-btn.back:hover { background: #00f2ff; color: #0a0f1e; }
     .cyber-btn.settings { border-color: #6c63ff; }
@@ -298,47 +372,142 @@ window.WORD_LIST = WORD_LIST
     .cyber-btn.private-key:hover { background: #ff6b6b; color: #0a0f1e; }
     
     .cyber-input {
-      background: #010518;
-      border: 1px solid #a855f7;
-      padding: 0.8rem;
-      border-radius: 1rem;
-      color: #e0e5ff;
-      font-family: 'Orbitron', monospace;
-      width: 100%;
-      outline: none;
-      transition: all 0.3s;
-      font-size: 0.75rem;
+        background: #010518;
+        border: 1px solid #a855f7;
+        padding: 0.8rem;
+        border-radius: 1rem;
+        color: #e0e5ff;
+        font-family: 'Orbitron', monospace;
+        width: 100%;
+        outline: none;
+        transition: all 0.3s;
+        font-size: var(--font-min);
+        min-height: var(--touch-min);
+        -webkit-appearance: none;
+        appearance: none;
     }
     .cyber-input:focus { border-color: #00f2ff; box-shadow: 0 0 15px rgba(0, 242, 255, 0.2); }
     .cyber-input.file-input { padding: 0.4rem; font-size: 0.6rem; }
-    
-    .lang-bar {
-      position: fixed;
-      top: 15px;
-      right: 15px;
-      z-index: 2500;
-      background: rgba(8,12,26,0.95);
-      backdrop-filter: blur(10px);
-      padding: 0.5rem;
-      border-radius: 2rem;
-      border: 1px solid #a855f7;
-      display: flex;
-      gap: 0.3rem;
-    }
-    body.rtl .lang-bar { right: auto; left: 15px; }
-    .lang-btn {
-      background: transparent;
-      border: none;
-      color: #e0e5ff;
-      padding: 0.2rem 0.6rem;
-      border-radius: 1.5rem;
-      cursor: pointer;
-      font-family: 'Orbitron', monospace;
-      font-size: 0.6rem;
-      transition: all 0.2s;
-    }
-    .lang-btn.active { background: #a855f7; color: #0a0f1e; }
-    .lang-btn:hover { background: rgba(168, 85, 247, 0.3); }
+
+.lang-selector {
+  position: fixed;
+  top: calc(15px + var(--safe-top));
+  right: calc(15px + var(--safe-right));
+  z-index: 2500;
+  font-family: 'Orbitron', monospace;
+}
+
+body.rtl .lang-selector {
+  right: auto;
+  left: calc(15px + var(--safe-left));
+}
+
+.lang-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.55rem 0.9rem;
+  background: rgba(8, 12, 26, 0.95);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1.5px solid #a855f7;
+  border-radius: 2rem;
+  color: #e0e5ff;
+  font-family: 'Orbitron', monospace;
+  font-size: 0.7rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  min-height: 38px;
+  box-shadow: 0 0 15px rgba(168, 85, 247, 0.25);
+  touch-action: manipulation;
+}
+
+.lang-trigger:hover {
+  background: rgba(168, 85, 247, 0.2);
+  border-color: #00f2ff;
+  box-shadow: 0 0 20px rgba(0, 242, 255, 0.35);
+}
+
+.lang-trigger .fa-globe { font-size: 0.85rem; color: #00f2ff; }
+.lang-trigger .lang-chevron { font-size: 0.55rem; opacity: 0.7; transition: transform 0.2s ease; }
+.lang-selector.open .lang-trigger .lang-chevron { transform: rotate(180deg); }
+
+.lang-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  min-width: 180px;
+  background: rgba(8, 12, 26, 0.98);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1.5px solid #a855f7;
+  border-radius: 1rem;
+  padding: 0.4rem;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.7), 0 0 25px rgba(168, 85, 247, 0.3);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-8px) scale(0.96);
+  transform-origin: top right;
+  transition: all 0.18s ease;
+  max-height: 70vh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+body.rtl .lang-menu { right: auto; left: 0; transform-origin: top left; }
+.lang-selector.open .lang-menu { opacity: 1; visibility: visible; transform: translateY(0) scale(1); }
+.lang-menu::-webkit-scrollbar { width: 3px; }
+.lang-menu::-webkit-scrollbar-thumb { background: #a855f7; border-radius: 2px; }
+
+.lang-item {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.55rem 0.7rem;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 0.7rem;
+  color: #e0e5ff;
+  font-family: 'Orbitron', monospace;
+  font-size: 0.65rem;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  text-align: left;
+  width: 100%;
+  min-height: 38px;
+  touch-action: manipulation;
+}
+
+.lang-item:hover {
+  background: rgba(168, 85, 247, 0.18);
+  border-color: rgba(168, 85, 247, 0.4);
+}
+
+.lang-item.active {
+  background: linear-gradient(95deg, #a855f7, #3b82f6);
+  border-color: #00f2ff;
+  color: #0a0f1e;
+  font-weight: 700;
+}
+
+.lang-item .lang-flag { font-size: 1rem; line-height: 1; }
+.lang-item .lang-name { flex: 1; }
+.lang-item .lang-code { font-size: 0.55rem; opacity: 0.6; font-weight: 700; }
+.lang-item.active .lang-code { opacity: 0.85; }
+
+@media (max-width: 640px) {
+  .lang-selector {
+    top: auto;
+    bottom: calc(15px + var(--safe-bottom));
+    right: 15px;
+  }
+  body.rtl .lang-selector { left: 15px; right: auto; }
+  .lang-menu { min-width: 170px; max-height: 55vh; }
+  .lang-trigger { padding: 0.5rem 0.8rem; font-size: 0.65rem; }
+}
 
     .login-screen {
       position: fixed; top: 0; left: 0; width: 100%; height: 100%;
@@ -467,7 +636,14 @@ window.WORD_LIST = WORD_LIST
     .progress-fill { width: 0%; height: 100%; background: linear-gradient(90deg, #a855f7, #00f2ff); transition: width 0.3s; }
     .staking-timer { font-size: 0.6rem; color: #00f2ff; text-align: center; margin-top: 0.3rem; }
     
-    .transaction-list { max-height: 150px; overflow-y: auto; margin-top: 0.5rem; font-size: 0.6rem; }
+    .transaction-list { 
+    max-height: 150px; 
+    overflow-y: auto; 
+    margin-top: 0.5rem; 
+    font-size: var(--font-min);
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+}
     .transaction-list::-webkit-scrollbar { width: 3px; }
     .transaction-list::-webkit-scrollbar-thumb { background: #a855f7; border-radius: 2px; }
     .tx-item { padding: 0.3rem; border-bottom: 1px solid #a855f733; display: flex; justify-content: space-between; align-items: center; font-size: 0.6rem; }
@@ -487,7 +663,7 @@ window.WORD_LIST = WORD_LIST
       display: inline-block;
       padding: 0.2rem 0.6rem;
       border-radius: 1rem;
-      font-size: 0.45rem;
+      font-size: 0.7rem;
       border: 1px solid;
     }
     .security-badge.secure { border-color: #00ff88; color: #00ff88; background: #00ff8822; }
@@ -510,12 +686,12 @@ window.WORD_LIST = WORD_LIST
     }
     .analytics-metric:hover { border-color: #ff6b6b; transform: scale(1.02); }
     .analytics-value { font-size: 1.2rem; font-weight: 700; color: #ff6b6b; }
-    .analytics-label { font-size: 0.5rem; opacity: 0.6; margin-top: 0.2rem; }
+    .analytics-label { font-size: 0.7rem; opacity: 0.6; margin-top: 0.2rem; }
     .analytics-change { font-size: 0.5rem; margin-top: 0.2rem; }
     .analytics-change.positive { color: #00ff88; }
     .analytics-change.negative { color: #ff4466; }
     
-    footer { text-align: center; margin-top: 2rem; font-size: 0.55rem; opacity: 0.7; }
+    footer { text-align: center; margin-top: 2rem; font-size: 0.72rem; opacity: 0.7; }
     .status-msg { font-size: 0.6rem; margin-top: 0.3rem; color: #00f2ff; text-align: center; }
     
     .fee-display {
@@ -823,7 +999,7 @@ window.WORD_LIST = WORD_LIST
       color: #fff;
       border-radius: 50%;
       padding: 0.1rem 0.4rem;
-      font-size: 0.4rem;
+      font-size: 0.7rem;
       min-width: 16px;
       text-align: center;
       display: none;
@@ -950,37 +1126,391 @@ window.WORD_LIST = WORD_LIST
     .nft-card .nft-price { font-size: 0.5rem; color: #ffd700; }
 
     @media (max-width: 768px) {
-      .dashboard-grid { grid-template-columns: 1fr; }
-      .top-bar { flex-direction: column; text-align: center; }
-      .wallet-actions { justify-content: center; }
-      .quick-actions { grid-template-columns: 1fr 1fr; }
-      .settings-grid { grid-template-columns: 1fr; }
-      .analytics-grid { grid-template-columns: 1fr 1fr; }
-      .seed-phrase-box { grid-template-columns: 1fr 1fr; }
-      .tokens-grid { grid-template-columns: 1fr 1fr; }
-      .congrats-title { font-size: 1.2rem; }
-      .congrats-modal-content { padding: 1.5rem; }
-      .congrats-icon { font-size: 3.5rem; padding: 1rem; }
-      .private-key-actions { flex-direction: column; }
-      .marketplace-grid { grid-template-columns: 1fr 1fr; }
-      .tips-grid { grid-template-columns: 1fr; }
-      .nfts-grid { grid-template-columns: 1fr 1fr; }
+    .dashboard-grid { grid-template-columns: 1fr; }
+    .top-bar { flex-direction: column; text-align: center; padding: 0.8rem; }
+    .wallet-actions { justify-content: center; gap: 0.4rem; }
+    .quick-actions { grid-template-columns: 1fr 1fr; }
+    .settings-grid { grid-template-columns: 1fr; }
+    .analytics-grid { grid-template-columns: 1fr 1fr; }
+    .seed-phrase-box { grid-template-columns: 1fr 1fr; }
+    .tokens-grid { grid-template-columns: 1fr 1fr; }
+    .congrats-title { font-size: 1.2rem; }
+    .congrats-modal-content { padding: 1.5rem; }
+    .congrats-icon { font-size: 3.5rem; padding: 1rem; }
+    .private-key-actions { flex-direction: column; }
+    .marketplace-grid { grid-template-columns: 1fr 1fr; }
+    .tips-grid { grid-template-columns: 1fr; }
+    .nfts-grid { grid-template-columns: 1fr 1fr; }
+
+    /* Ajustes para mobile geral */
+    body {
+        padding: calc(1rem + var(--safe-top)) 
+                 calc(0.8rem + var(--safe-right))
+                 calc(1rem + var(--safe-bottom))
+                 calc(0.8rem + var(--safe-left));
     }
+    .container { padding: 0 0.4rem; }
+    .neon-card { padding: 1rem; border-radius: 1.5rem; }
+    .balance-amount { font-size: 1.8rem; }
+    .title { font-size: 1.4rem; }
+}
+
+/* Breakpoint novo: telas pequenas (iPhone SE, Galaxy A01) */
+@media (max-width: 640px) {
+    .dashboard-grid { grid-template-columns: 1fr; }
+    .wallet-actions { 
+        display: grid; 
+        grid-template-columns: repeat(auto-fit, minmax(80px, 1fr)); 
+        gap: 0.3rem; 
+    }
+    .quick-actions { grid-template-columns: 1fr 1fr; }
+    .settings-grid { grid-template-columns: 1fr; }
+    .analytics-grid { grid-template-columns: 1fr 1fr; }
+    .seed-phrase-box { grid-template-columns: 1fr 1fr; }
+    .tokens-grid { grid-template-columns: 1fr; }
+    .congrats-title { font-size: 1.1rem; }
+    .congrats-modal-content { padding: 1.2rem; max-width: 95%; }
+    .congrats-icon { font-size: 3rem; padding: 0.8rem; }
+    .marketplace-grid { grid-template-columns: 1fr; }
+    .tips-grid { grid-template-columns: 1fr; }
+    .nfts-grid { grid-template-columns: 1fr 1fr; }
+    .modal-content { max-width: 95%; padding: 1.2rem; }
+    .balance-amount { font-size: 1.6rem; }
+    .price-ticker { font-size: 0.65rem; padding: 0.3rem 0.6rem; }
+    .top-bar { padding: 0.6rem; gap: 0.5rem; }
+    .logo-area { gap: 0.5rem; }
+    .logo-area h1 { font-size: 1rem !important; }
+}
+
+@media (max-width: 380px) {
+    .quick-actions { grid-template-columns: 1fr; }
+    .wallet-actions { grid-template-columns: repeat(2, 1fr); }
+    .analytics-grid { grid-template-columns: 1fr; }
+    .nfts-grid { grid-template-columns: 1fr; }
+}
+
+.bio-check-ok { color: #00ff88 !important; font-weight: 700; }
+.bio-check-fail { color: #ff0055 !important; font-weight: 700; }
+.bio-check-warn { color: #ffaa00 !important; font-weight: 700; }
+#bioTestBtn:disabled, #bioEnableBtn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+/* ===== OCULTAR SALDO — botão cyberpunk ===== */
+.balance-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.balance-eye-btn {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0.45rem 0.75rem;
+  border: 1.5px solid #00f2ff;
+  background: rgba(0, 242, 255, 0.04);
+  color: #00f2ff;
+  border-radius: 2rem;
+  flex-shrink: 0;
+  margin-top: 0.15rem;
+  transition: all 0.2s ease;
+  box-shadow: 0 0 8px rgba(0, 242, 255, 0.15);
+  cursor: pointer;
+  font-family: 'Orbitron', monospace;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .balance-eye-btn:hover {
+    background: #00f2ff;
+    border-color: #00f2ff;
+    color: #0a0f1e;
+    box-shadow: 0 0 22px rgba(0, 242, 255, 0.55);
+    transform: translateY(-1px);
+  }
+  .balance-eye-btn:hover i { color: #0a0f1e; }
+}
+
+.balance-eye-btn:active {
+  transform: scale(0.95);
+  filter: brightness(1.2);
+}
+
+.balance-eye-btn i {
+  font-size: 0.95rem;
+  color: #00f2ff;
+  transition: color 0.2s ease;
+  filter: drop-shadow(0 0 4px rgba(0, 242, 255, 0.6));
+}
+
+.balance-hidden {
+  letter-spacing: 3px !important;
+  color: #4a5568 !important;
+  text-shadow: none !important;
+  -webkit-text-fill-color: #4a5568 !important;
+}
+
+/* ===================== MARKETPLACE CYBERPUNK v3 ===================== */
+
+/* Grid de categorias */
+.mp-categories-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 0.7rem;
+  margin: 1rem 0;
+}
+
+/* Card de categoria */
+.mp-category-card {
+  position: relative;
+  border-radius: 1rem;
+  overflow: hidden;
+  border: 1.5px solid rgba(168, 85, 247, 0.5);
+  background: #010518;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 0 12px rgba(168, 85, 247, 0.2);
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.mp-category-card:hover {
+  border-color: #00f2ff;
+  transform: translateY(-3px);
+  box-shadow: 0 0 22px rgba(0, 242, 255, 0.5),
+              0 0 40px rgba(168, 85, 247, 0.3);
+}
+
+.mp-category-card:active {
+  transform: scale(0.97);
+}
+
+/* IMAGEM PEQUENA NO TOPO — 80px fixo */
+.mp-category-card .mp-cat-img {
+  width: 100%;
+  height: 80px;
+  object-fit: cover;
+  display: block;
+  border-bottom: 1px solid rgba(168, 85, 247, 0.35);
+  transition: filter 0.3s ease;
+  filter: brightness(0.85) saturate(1.1);
+}
+
+.mp-category-card:hover .mp-cat-img {
+  filter: brightness(1.1) saturate(1.3);
+}
+
+/* Overlay removido — não é mais necessário */
+.mp-category-card .mp-cat-overlay { display: none; }
+
+/* Conteúdo embaixo da imagem */
+.mp-category-card .mp-cat-content {
+  padding: 0.5rem 0.6rem 0.6rem;
+  text-align: left;
+  position: relative;
+}
+
+.mp-category-card .mp-cat-icon {
+  font-size: 1rem;
+  color: #00f2ff;
+  text-shadow: 0 0 10px rgba(0, 242, 255, 0.9);
+  margin-bottom: 0.2rem;
+  display: inline-block;
+  transition: transform 0.3s ease;
+}
+
+.mp-category-card:hover .mp-cat-icon {
+  transform: scale(1.15) rotate(-5deg);
+}
+
+.mp-category-card .mp-cat-name {
+  font-size: 0.75rem;
+  font-weight: 800;
+  color: #e0e5ff;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  text-shadow: 0 0 10px rgba(168, 85, 247, 0.6);
+}
+
+.mp-category-card .mp-cat-desc {
+  font-size: 0.42rem;
+  color: #a855f7;
+  margin-top: 0.15rem;
+  letter-spacing: 0.3px;
+  line-height: 1.3;
+}
+
+/* Badge BRD ✓ */
+.mp-category-card .mp-cat-badge {
+  position: absolute;
+  top: 0.4rem;
+  right: 0.4rem;
+  z-index: 2;
+  background: rgba(0, 242, 255, 0.18);
+  border: 1px solid #00f2ff;
+  color: #00f2ff;
+  font-size: 0.38rem;
+  padding: 0.1rem 0.4rem;
+  border-radius: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  box-shadow: 0 0 8px rgba(0, 242, 255, 0.5);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+/* Botão CLOSE neon */
+.mp-close-btn {
+  width: 100%;
+  margin-top: 1rem;
+  border: 1.5px solid #ff0055;
+  background: rgba(255, 0, 85, 0.08);
+  color: #ff0055;
+  box-shadow: 0 0 14px rgba(255, 0, 85, 0.3);
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.mp-close-btn:hover {
+  background: #ff0055;
+  color: #0a0f1e;
+  box-shadow: 0 0 28px rgba(255, 0, 85, 0.7);
+  border-color: #ff0055;
+}
+
+.mp-close-btn i {
+  filter: drop-shadow(0 0 6px rgba(255, 0, 85, 0.8));
+}
+
+/* Responsivo */
+@media (max-width: 640px) {
+  .mp-categories-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem;
+  }
+  .mp-category-card .mp-cat-img { height: 65px; }
+  .mp-category-card .mp-cat-name { font-size: 0.65rem; }
+  .mp-category-card .mp-cat-icon { font-size: 0.85rem; }
+  .mp-category-card .mp-cat-desc { font-size: 0.38rem; }
+}
+
+@media (max-width: 380px) {
+  .mp-categories-grid { grid-template-columns: 1fr; }
+  .mp-category-card .mp-cat-img { height: 90px; }
+}
+
+.cyber-btn.marketplace-neon {
+  border: 1.5px solid #a855f7;
+  background: rgba(168, 85, 247, 0.08);
+  color: #e0e5ff;
+  box-shadow: 0 0 12px rgba(168, 85, 247, 0.35), inset 0 0 12px rgba(168, 85, 247, 0.08);
+  position: relative;
+  overflow: hidden;
+}
+.cyber-btn.marketplace-neon::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(120deg, transparent 30%, rgba(0, 242, 255, 0.25) 50%, transparent 70%);
+  transform: translateX(-100%);
+  transition: transform 0.6s ease;
+  pointer-events: none;
+  z-index: 0;
+}
+.cyber-btn.marketplace-neon > * { position: relative; z-index: 1; }
+.cyber-btn.marketplace-neon:hover::before { transform: translateX(100%); }
+@media (hover: hover) and (pointer: fine) {
+  .cyber-btn.marketplace-neon:hover {
+    background: linear-gradient(95deg, #a855f7, #00f2ff);
+    border-color: #00f2ff;
+    color: #0a0f1e;
+    box-shadow: 0 0 28px rgba(0, 242, 255, 0.7), 0 0 50px rgba(168, 85, 247, 0.4);
+    transform: translateY(-2px);
+  }
+  .cyber-btn.marketplace-neon:hover i { color: #0a0f1e; }
+}
+.cyber-btn.marketplace-neon:active { transform: scale(0.97); }
+.cyber-btn.marketplace-neon i {
+  color: #00f2ff;
+  filter: drop-shadow(0 0 6px rgba(0, 242, 255, 0.8));
+  transition: color 0.2s ease
+
+/* ===== Modal de categorias / marcas ===== */
+.mp-header-icon { font-size: 3rem; color: #a855f7; text-shadow: 0 0 20px rgba(168,85,247,.8), 0 0 40px rgba(0,242,255,.3); }
+.mp-title { color: #e0e5ff; font-size: 1.3rem; letter-spacing: 2px; margin-top: .3rem; text-shadow: 0 0 14px rgba(0,242,255,.5); }
+.mp-partners-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: .6rem; margin-top: 1rem; max-height: 50vh; overflow-y: auto; }
+.mp-partner-card { background: #010518; border: 1px solid rgba(168,85,247,.35); border-radius: 1rem; padding: .8rem; text-align: center; transition: all .3s ease; }
+.mp-partner-card:hover { border-color: #00f2ff; box-shadow: 0 0 18px rgba(0,242,255,.35); transform: translateY(-2px); }
+.mp-partner-card img { width: 56px; height: 56px; object-fit: cover; border-radius: .6rem; margin: 0 auto .4rem; display: block; }
+.mp-partner-name { font-size: .7rem; font-weight: 700; color: #00f2ff; }
+.mp-partner-desc { font-size: .5rem; opacity: .7; margin: .2rem 0 .5rem; }
+.mp-partners-empty { grid-column: 1 / -1; text-align: center; padding: 1.5rem .5rem; font-size: .65rem; color: #a855f7; opacity: .85; }
+  
   </style>
 </head>
 <body>
 
 <!-- ===== LANGUAGE BAR ===== -->
-<div class="lang-bar">
-  <button class="lang-btn active" data-lang="en">EN</button>
-  <button class="lang-btn" data-lang="pt">PT</button>
-  <button class="lang-btn" data-lang="es">ES</button>
-  <button class="lang-btn" data-lang="ar">AR</button>
-  <button class="lang-btn" data-lang="de">DE</button>
-  <button class="lang-btn" data-lang="it">IT</button>
-  <button class="lang-btn" data-lang="fr">FR</button>
-  <button class="lang-btn" data-lang="ru">RU</button>
-  <button class="lang-btn" data-lang="ko">KO</button>
+<div class="lang-selector" id="langSelector">
+  <button class="lang-trigger" id="langTrigger" aria-haspopup="true" aria-expanded="false">
+    <i class="fas fa-globe"></i>
+    <span id="langCurrentLabel">EN</span>
+    <i class="fas fa-chevron-down lang-chevron"></i>
+  </button>
+
+  <div class="lang-menu" id="langMenu" role="menu">
+    <button class="lang-item active" data-lang="en" role="menuitem">
+      <span class="lang-flag">🇺🇸</span>
+      <span class="lang-name">English</span>
+      <span class="lang-code">EN</span>
+    </button>
+    <button class="lang-item" data-lang="pt" role="menuitem">
+      <span class="lang-flag">🇧🇷</span>
+      <span class="lang-name">Português</span>
+      <span class="lang-code">PT</span>
+    </button>
+    <button class="lang-item" data-lang="es" role="menuitem">
+      <span class="lang-flag">🇪🇸</span>
+      <span class="lang-name">Español</span>
+      <span class="lang-code">ES</span>
+    </button>
+    <button class="lang-item" data-lang="ar" role="menuitem">
+      <span class="lang-flag">🇸🇦</span>
+      <span class="lang-name">العربية</span>
+      <span class="lang-code">AR</span>
+    </button>
+    <button class="lang-item" data-lang="de" role="menuitem">
+      <span class="lang-flag">🇩🇪</span>
+      <span class="lang-name">Deutsch</span>
+      <span class="lang-code">DE</span>
+    </button>
+    <button class="lang-item" data-lang="it" role="menuitem">
+      <span class="lang-flag">🇮🇹</span>
+      <span class="lang-name">Italiano</span>
+      <span class="lang-code">IT</span>
+    </button>
+    <button class="lang-item" data-lang="fr" role="menuitem">
+      <span class="lang-flag">🇫🇷</span>
+      <span class="lang-name">Français</span>
+      <span class="lang-code">FR</span>
+    </button>
+    <button class="lang-item" data-lang="ru" role="menuitem">
+      <span class="lang-flag">🇷🇺</span>
+      <span class="lang-name">Русский</span>
+      <span class="lang-code">RU</span>
+    </button>
+    <button class="lang-item" data-lang="ko" role="menuitem">
+      <span class="lang-flag">🇰🇷</span>
+      <span class="lang-name">한국어</span>
+      <span class="lang-code">KO</span>
+    </button>
+  </div>
 </div>
 
 <!-- ===== CONFIRM DIALOG ===== -->
@@ -1444,6 +1974,113 @@ window.WORD_LIST = WORD_LIST
   </div>
 </div>
 
+<!-- ===== MARKETPLACE CATEGORIES MODAL ===== -->
+<div id="marketplaceCategoriesModal" class="modal-overlay">
+  <div class="modal-content" style="max-width:760px;">
+
+    <i class="fas fa-store mp-header-icon"></i>
+
+    <h2 class="mp-title" id="mpCatTitle">🛒 MARKETPLACE</h2>
+    <p style="font-size:0.55rem; opacity:0.7; margin:0.3rem 0;" id="mpCatDesc">
+      Discover brands that accept BradiCoin (BRD)
+    </p>
+
+    <div class="mp-categories-grid">
+
+      <!-- FOOD -->
+      <div class="mp-category-card" onclick="openMarketplaceCategory('food')">
+        <img class="mp-cat-img"
+             src="https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=400&q=70"
+             alt="Food" loading="lazy">
+        <span class="mp-cat-badge">BRD ✓</span>
+        <div class="mp-cat-content">
+          <i class="fas fa-utensils mp-cat-icon"></i>
+          <div class="mp-cat-name">Food</div>
+          <div class="mp-cat-desc">Restaurants · Cafés · Delivery</div>
+        </div>
+      </div>
+
+      <!-- SHOPPING -->
+      <div class="mp-category-card" onclick="openMarketplaceCategory('shopping')">
+        <img class="mp-cat-img"
+             src="https://images.unsplash.com/photo-1483985988355-763728e1935b?w=400&q=70"
+             alt="Shopping" loading="lazy">
+        <span class="mp-cat-badge">BRD ✓</span>
+        <div class="mp-cat-content">
+          <i class="fas fa-shopping-bag mp-cat-icon"></i>
+          <div class="mp-cat-name">Shopping</div>
+          <div class="mp-cat-desc">Fashion · Retail · Stores</div>
+        </div>
+      </div>
+
+      <!-- AUTOMOTIVE -->
+      <div class="mp-category-card" onclick="openMarketplaceCategory('automotive')">
+        <img class="mp-cat-img"
+             src="https://images.unsplash.com/photo-1544829099-b9a0c07fad1a?w=500&q=70"
+             alt="Automotive Supercar" loading="lazy">
+        <span class="mp-cat-badge">BRD ✓</span>
+        <div class="mp-cat-content">
+          <i class="fas fa-car-side mp-cat-icon"></i>
+          <div class="mp-cat-name">Automotive</div>
+          <div class="mp-cat-desc">Cars · Supercars · Parts</div>
+        </div>
+      </div>
+
+      <!-- JEWELRY -->
+      <div class="mp-category-card" onclick="openMarketplaceCategory('jewelry')">
+        <img class="mp-cat-img"
+             src="https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?w=400&q=70"
+             alt="Jewelry" loading="lazy">
+        <span class="mp-cat-badge">BRD ✓</span>
+        <div class="mp-cat-content">
+          <i class="fas fa-gem mp-cat-icon"></i>
+          <div class="mp-cat-name">Jewelry</div>
+          <div class="mp-cat-desc">Gold · Diamonds · Luxury</div>
+        </div>
+      </div>
+
+      <!-- ELECTRONICS -->
+      <div class="mp-category-card" onclick="openMarketplaceCategory('electronics')">
+        <img class="mp-cat-img"
+             src="https://images.unsplash.com/photo-1498049794561-7780e7231661?w=400&q=70"
+             alt="Electronics" loading="lazy">
+        <span class="mp-cat-badge">BRD ✓</span>
+        <div class="mp-cat-content">
+          <i class="fas fa-mobile-alt mp-cat-icon"></i>
+          <div class="mp-cat-name">Electronics</div>
+          <div class="mp-cat-desc">Phones · PCs · Gadgets</div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- BOTÃO CLOSE -->
+    <button class="cyber-btn mp-close-btn" onclick="closeMarketplaceCategories()">
+      <i class="fas fa-times"></i>
+      <span id="mpCatCloseText">Close</span>
+    </button>
+
+  </div>
+</div>
+
+<!-- ===== MARKETPLACE CATEGORY ===== -->
+<div id="marketplaceCategoryModal" class="modal-overlay">
+  <div class="modal-content" style="max-width:700px;">
+    <i id="mpCategoryIcon" class="fas fa-store mp-header-icon"></i>
+    <h2 class="mp-title" id="mpCategoryTitle">---</h2>
+    <p style="font-size:0.55rem; opacity:0.7; margin:0.3rem 0;" id="mpCategoryDesc"></p>
+    <div id="mpPartnersList" class="mp-partners-grid"></div>
+    <div style="display:flex; gap:0.4rem; margin-top:1rem;">
+      <button class="cyber-btn back" style="flex:1;" onclick="backToMarketplaceCategories()">
+        <i class="fas fa-arrow-left"></i> <span id="mpBackText">Back</span>
+      </button>
+      <button class="cyber-btn mp-close-btn" style="flex:1; margin-top:0; width:auto;" onclick="closeMarketplaceCategory()">
+        <i class="fas fa-times"></i> <span id="mpCatCloseText2">Close</span>
+      </button>
+    </div>
+  </div>
+</div>
+
 <!-- ===== MARKETPLACE MODAL ===== -->
 <div id="marketplaceModal" class="modal-overlay">
   <div class="modal-content" style="max-width:700px;">
@@ -1675,6 +2312,175 @@ window.WORD_LIST = WORD_LIST
   </div>
 </div>
 
+<!-- ===== BUY BRADICOIN MODAL ===== -->
+<div id="buyBradicoinModal" class="modal-overlay">
+  <div class="modal-content" style="max-width:560px;">
+    <i class="fas fa-shopping-cart" style="font-size:3rem; color:#ffd700;"></i>
+    <h2 style="color:#ffd700;" id="buyModalTitle">🛒 Buy Bradicoin</h2>
+    <p style="font-size:0.55rem; opacity:0.7; margin:0.3rem 0;" id="buyModalSub">Select a payment method and amount</p>
+
+    <!-- SELECT CURRENCY -->
+    <div style="text-align:left; margin-top:0.8rem;">
+      <select id="buyCurrencySelect" class="cyber-input" style="font-size:0.65rem; padding:0.5rem; margin:0.2rem 0;">
+        <option value="BNB|bsc" selected>◈ Binance Coin (BNB) — BSC</option>
+        <option value="USDT|bsc">₮ Tether (USDT) — BEP-20 (BSC)</option>
+        <option value="BTC|bitcoin" disabled>₿ Bitcoin (BTC) — coming soon</option>
+        <option value="ETH|ethereum" disabled>Ξ Ethereum (ETH) — coming soon</option>
+        <option value="USDT|ethereum" disabled>₮ Tether (USDT) — ERC-20 — coming soon</option>
+        <option value="SOL|solana" disabled>◎ Solana (SOL) — coming soon</option>
+      </select>
+    </div>
+
+    <!-- SENDER WALLET -->
+    <div style="text-align:left; margin-top:0.5rem;">
+      <label style="font-size:0.55rem; opacity:0.7; color:#a855f7;" id="buyFromWalletLabel">📤 Your Sender Wallet</label>
+      <input type="text" id="buyFromWallet" class="cyber-input" placeholder="Your BTC/ETH/SOL/BNB/USDT wallet address" style="font-size:0.6rem; padding:0.5rem; margin:0.2rem 0;">
+    </div>
+
+    <!-- BRADICOIN WALLET -->
+    <div style="text-align:left; margin-top:0.5rem;">
+      <label style="font-size:0.55rem; opacity:0.7; color:#00ff88;" id="buyToWalletLabel">📥 Your BradiCoin Wallet (receive)</label>
+      <input type="text" id="buyToWallet" class="cyber-input" placeholder="Your BradiCoin wallet" readonly style="font-size:0.6rem; padding:0.5rem; margin:0.2rem 0; border-color:#00ff88; background:#010518; color:#00ff88; cursor:not-allowed;">
+      <p style="font-size:0.45rem; color:#666; margin:0.1rem 0;" id="buyToWalletHint">🔒 Auto-filled from your wallet</p>
+    </div>
+
+    <!-- AMOUNT IN BRD -->
+    <div style="text-align:left; margin-top:0.5rem;">
+      <label style="font-size:0.55rem; opacity:0.7; color:#ffd700;" id="buyAmountLabel">💎 Amount in BRD</label>
+      <input type="number" id="buyAmountBrd" class="cyber-input" placeholder="0.00" step="any" style="font-size:0.65rem; padding:0.5rem; margin:0.2rem 0; border-color:#ffd700;">
+    </div>
+
+    <!-- SUMMARY -->
+    <div id="buySummary" style="background:#010518; padding:0.8rem; border-radius:1rem; margin:0.7rem 0; border:1px solid #ffd70033; text-align:left; display:none;">
+      <div style="display:flex; justify-content:space-between; font-size:0.55rem; padding:0.15rem 0;">
+        <span style="color:#a855f7;" id="sumCurrencyLabel">Currency</span>
+        <span style="color:#00f2ff;" id="sumCurrency">—</span>
+      </div>
+      <div style="display:flex; justify-content:space-between; font-size:0.55rem; padding:0.15rem 0;">
+        <span style="color:#a855f7;" id="sumAmountLabel">You buy</span>
+        <span style="color:#ffd700; font-weight:700;" id="sumAmountBrd">0 BRD</span>
+      </div>
+      <div style="display:flex; justify-content:space-between; font-size:0.5rem; padding:0.15rem 0; border-top:1px solid #a855f733; margin-top:0.3rem; padding-top:0.3rem;">
+        <span style="color:#666;" id="sumToLabel">Receiving on</span>
+        <span style="color:#00ff88; font-family:monospace; font-size:0.45rem; word-break:break-all; max-width:60%; text-align:right;" id="sumToWallet">—</span>
+      </div>
+    </div>
+
+    <!-- BUTTONS -->
+    <div style="display:flex; gap:0.3rem; margin-top:0.5rem;">
+      <button id="buyModalOkBtn" class="cyber-btn gold" style="flex:1; background: linear-gradient(135deg, #ffd700, #ffaa00); color:#0a0f1e; border:none; font-weight:700;">
+        <i class="fas fa-check-circle"></i> <span id="buyModalOkText">OK — Confirm</span>
+      </button>
+      <button id="buyModalCancelBtn" class="cyber-btn" style="flex:1;">
+        <i class="fas fa-times"></i> <span id="buyModalCancelText">Cancel</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== PAYMENT MODAL (send payment) ===== -->
+<div id="paymentModal" class="modal-overlay" style="z-index: 3600;">
+  <div class="modal-content" style="max-width:600px;">
+    <i class="fas fa-clock" style="font-size:3rem; color:#ffd700;" id="paymentIcon"></i>
+    <h2 style="color:#ffd700;" id="paymentTitle">💸 Send Payment</h2>
+    <p style="font-size:0.55rem; opacity:0.7;" id="paymentSub">Copy the address or scan the QR code</p>
+
+    <!-- Exact amount -->
+    <div style="background:#010518; padding:0.8rem; border-radius:1rem; margin:0.6rem 0; border:1px solid #ffd70033; text-align:center;">
+      <p style="font-size:0.5rem; color:#ffd700; margin-bottom:0.3rem;" id="paymentAmountLabel">💰 Exact amount to send</p>
+      <div style="font-size:1.4rem; font-weight:800; color:#00f2ff; font-family:monospace;" id="paymentAmountDisplay">---</div>
+      <p style="font-size:0.45rem; color:#666; margin-top:0.2rem;" id="paymentAmountNote">⚠️ Send the EXACT amount. Difference &gt;2% will be rejected.</p>
+    </div>
+
+    <!-- QR Code -->
+    <div id="paymentQrContainer" style="background:#fff; padding:0.6rem; border-radius:1rem; margin:0.5rem auto; max-width:200px; display:flex; justify-content:center;"></div>
+
+    <!-- Address -->
+    <div style="background:#010518; padding:0.6rem; border-radius:1rem; margin:0.3rem 0; border:1px solid #00ff8833;">
+      <p style="font-size:0.5rem; color:#00ff88;" id="paymentAddressLabel">📤 Send to this address</p>
+      <div style="font-family:monospace; font-size:0.55rem; word-break:break-all; color:#00f2ff;" id="paymentAddressDisplay">---</div>
+      <button id="paymentCopyAddressBtn" class="cyber-btn success small" style="width:100%; margin-top:0.3rem;">
+        <i class="fas fa-copy"></i> <span id="paymentCopyAddressText">Copy address</span>
+      </button>
+    </div>
+
+    <!-- Network (security warning) -->
+    <div style="background:#ff005522; padding:0.5rem; border-radius:1rem; margin:0.3rem 0; border:1px solid #ff0055;">
+      <p style="font-size:0.5rem; color:#ff0055; text-align:center; font-weight:700;" id="paymentNetworkWarning">
+        ⚠️ Send ONLY on the correct network. Wrong network = total loss.
+      </p>
+    </div>
+
+    <!-- Timer / Status -->
+    <div style="background:#010518; padding:0.5rem; border-radius:1rem; margin:0.3rem 0; border:1px solid #a855f733;">
+      <p style="font-size:0.5rem; text-align:center;" id="paymentStatusText">
+        ⏱️ Waiting for payment...
+      </p>
+      <p style="font-size:0.55rem; text-align:center; color:#ffd700; font-family:monospace;" id="paymentTimer">--:--</p>
+    </div>
+
+    <!-- Buttons -->
+    <button id="paymentCloseBtn" class="cyber-btn" style="width:100%; margin-top:0.5rem;">
+      <i class="fas fa-times"></i> <span id="paymentCloseText">Cancel / Close</span>
+    </button>
+  </div>
+</div>
+
+<!-- ===== BIOMETRIC SETUP MODAL ===== -->
+<div id="biometricSetupModal" class="modal-overlay" style="z-index: 3700;">
+  <div class="modal-content" style="max-width: 520px;">
+    <i class="fas fa-fingerprint" style="font-size: 3rem; color: #00ff88;"></i>
+    <h2 style="color: #00ff88;" id="bioSetupTitle">🔐 Enable Biometrics</h2>
+    <p style="font-size: 0.6rem; opacity: 0.7; margin: 0.3rem 0;" id="bioSetupSub">
+      Secure your wallet with fingerprint or face recognition
+    </p>
+
+    <div id="bioStatusBox" style="background: #010518; padding: 0.8rem; border-radius: 1rem; margin: 0.8rem 0; border: 1px solid #a855f733; text-align: left; font-size: 0.55rem;">
+      <div style="display: flex; justify-content: space-between; padding: 0.2rem 0;">
+        <span>🔒 HTTPS / Secure Context</span>
+        <span id="bioCheckSecure">—</span>
+      </div>
+      <div style="display: flex; justify-content: space-between; padding: 0.2rem 0;">
+        <span>🌐 WebAuthn Support</span>
+        <span id="bioCheckWebAuthn">—</span>
+      </div>
+      <div style="display: flex; justify-content: space-between; padding: 0.2rem 0;">
+        <span>👆 Platform Authenticator</span>
+        <span id="bioCheckPlatform">—</span>
+      </div>
+      <div style="display: flex; justify-content: space-between; padding: 0.2rem 0; border-top: 1px solid #a855f722; margin-top: 0.3rem; padding-top: 0.4rem;">
+        <span>📱 Device Detected</span>
+        <span id="bioCheckDevice">—</span>
+      </div>
+    </div>
+
+    <div id="bioInstructions" style="background: #ffaa0022; border: 1px solid #ffaa00; border-radius: 1rem; padding: 0.6rem; margin: 0.5rem 0; font-size: 0.55rem; text-align: left; color: #ffaa00;">
+      <strong>📋 How to enable biometrics on your device:</strong>
+      <div id="bioInstructionsText" style="margin-top: 0.3rem; color: #e0e5ff;">Detecting...</div>
+    </div>
+
+    <div id="bioPasswordGroup" style="text-align: left; margin: 0.5rem 0;">
+      <label style="font-size: 0.55rem; opacity: 0.7;">🔑 Wallet password</label>
+      <input type="password" id="bioSetupPassword" class="cyber-input" 
+             placeholder="Enter your wallet password" 
+             style="font-size: 0.6rem; padding: 0.4rem; margin-top: 0.2rem;">
+    </div>
+
+    <div style="display: flex; gap: 0.3rem; margin-top: 0.5rem;">
+      <button id="bioTestBtn" class="cyber-btn warning" style="flex: 1;">
+        <i class="fas fa-vial"></i> Test Biometrics
+      </button>
+      <button id="bioEnableBtn" class="cyber-btn success" style="flex: 1;">
+        <i class="fas fa-fingerprint"></i> Enable
+      </button>
+    </div>
+
+    <button id="bioCancelBtn" class="cyber-btn" style="width: 100%; margin-top: 0.4rem;">
+      <i class="fas fa-times"></i> Cancel
+    </button>
+  </div>
+</div>
+
 <!-- ===== MAIN DASHBOARD ===== -->
 <div id="mainDashboard" class="main-dashboard">
   <div class="container">
@@ -1696,9 +2502,11 @@ window.WORD_LIST = WORD_LIST
         <span>24h <span id="priceChange" style="color:#00ff88;">+2.5%</span></span>
       </div>
       <div class="wallet-actions">
+        <button id="buyBradicoinBtn" class="cyber-btn gold small" style="background: linear-gradient(135deg, #ffd700, #ffaa00); color: #0a0f1e; border: none; font-weight: 700;"><i class="fas fa-shopping-cart"></i> <span id="buyBradicoinBtnLabel">Buy Bradicoin</span></button>
         <button id="tipsDashboardBtn" class="cyber-btn tip small"><i class="fas fa-gift"></i> <span id="tipsDashBtnLabel">Tips</span></button>
         <button id="createTokenBtn" class="cyber-btn create-token small"><i class="fas fa-coins"></i> <span id="tokenBtnLabel">Token</span></button>
         <button id="marketplaceBtn" class="cyber-btn marketplace small"><i class="fas fa-store"></i></button>
+        <button id="mpNeonBtn" class="cyber-btn marketplace-neon small" onclick="showMarketplaceCategories()"><i class="fas fa-store"></i><span id="marketplaceBtnText">Marketplace</span></button>
         <button id="lockWalletBtn" class="cyber-btn lock small"><i class="fas fa-lock"></i> <span id="lockBtnLabel">Lock</span></button>
         <button id="analyticsBtn" class="cyber-btn analytics small"><i class="fas fa-chart-line"></i></button>
         <button id="settingsBtn" class="cyber-btn settings small"><i class="fas fa-cog"></i></button>
@@ -1709,35 +2517,45 @@ window.WORD_LIST = WORD_LIST
 
     <div class="dashboard-grid">
       <!-- Balance Card -->
-      <div class="neon-card">
-        <h3 style="font-size:0.9rem;"><i class="fas fa-chart-line"></i> <span id="balanceTitle">BRD Balance</span></h3>
-        <div class="balance-amount" id="balance" style="font-size:2rem;">0.00000000</div>
-        <div class="balance-usd" id="usdBalance" style="font-size:0.8rem;">$0.00 USD</div>
-        <div style="display:flex; gap:0.5rem; margin:0.3rem 0; flex-wrap:wrap;">
-          <div class="stat-item" style="flex:1; padding:0.4rem;">
-            <div class="stat-value" id="totalTransactions" style="font-size:0.8rem;">0</div>
-            <div class="stat-label" id="txLabel">TX</div>
-          </div>
-          <div class="stat-item" style="flex:1; padding:0.4rem;">
-            <div class="stat-value" id="stakedAmount" style="font-size:0.8rem;">0</div>
-            <div class="stat-label" id="stakedLabel">Staked</div>
-          </div>
-          <div class="stat-item" style="flex:1; padding:0.4rem;">
-          </div>
-        </div>
-        <label style="font-size:0.6rem;" id="walletAddressLabel">Your Wallet Address</label>
-        <div class="cyber-input" id="addressDisplay" style="font-size:0.55rem; padding:0.4rem;">—</div>
-        <div style="display:flex; gap:0.3rem; margin-top:0.3rem;">
-          <button id="copyAddressBtn" class="cyber-btn small" style="flex:1;"><i class="far fa-copy"></i> <span id="copyAddrBtnText">Copy</span></button>
-          <button id="checkChainBalanceBtn" class="cyber-btn small" style="flex:1;"><i class="fas fa-link"></i> <span id="verifyBtnText">Verify</span></button>
-          <button id="zkStatusBtn" class="cyber-btn small zk" style="flex:1;"><i class="fas fa-shield-alt"></i> ZK</button>
-        </div>
-        <div style="background:#010518; padding:0.4rem; border-radius:1rem; margin-top:0.5rem; font-size:0.5rem; display:flex; justify-content:space-between;">
-          <span>🔐 <span id="encryptedLabel">Encrypted</span></span>
-          <span id="walletStatus">● <span id="onlineLabel">Online</span></span>
-        </div>
-      </div>
-
+<div class="neon-card">
+  <h3 style="font-size:0.9rem;"><i class="fas fa-chart-line"></i> <span id="balanceTitle">BRD Balance</span></h3>
+  
+  <div class="balance-row">
+    <div style="flex:1; min-width:0;">
+      <div class="balance-amount" id="balance" style="font-size:2rem;">0.00000000</div>
+      <div class="balance-usd" id="usdBalance" style="font-size:0.8rem;">$0.00 USD</div>
+    </div>
+    <button id="toggleBalanceBtn" class="cyber-btn small balance-eye-btn"
+            type="button" title="Hide balance" aria-label="Hide balance" aria-pressed="false">
+      <i class="fas fa-eye" id="toggleBalanceIcon"></i>
+    </button>
+  </div>
+  
+  <div style="display:flex; gap:0.5rem; margin:0.3rem 0; flex-wrap:wrap;">
+    <div class="stat-item" style="flex:1; padding:0.4rem;">
+      <div class="stat-value" id="totalTransactions" style="font-size:0.8rem;">0</div>
+      <div class="stat-label" id="txLabel">TX</div>
+    </div>
+    <div class="stat-item" style="flex:1; padding:0.4rem;">
+      <div class="stat-value" id="stakedAmount" style="font-size:0.8rem;">0</div>
+      <div class="stat-label" id="stakedLabel">Staked</div>
+    </div>
+    <div class="stat-item" style="flex:1; padding:0.4rem;">
+    </div>
+  </div>
+  <label style="font-size:0.6rem;" id="walletAddressLabel">Your Wallet Address</label>
+  <div class="cyber-input" id="addressDisplay" style="font-size:0.55rem; padding:0.4rem;">—</div>
+  <div style="display:flex; gap:0.3rem; margin-top:0.3rem;">
+    <button id="copyAddressBtn" class="cyber-btn small" style="flex:1;"><i class="far fa-copy"></i> <span id="copyAddrBtnText">Copy</span></button>
+    <button id="checkChainBalanceBtn" class="cyber-btn small" style="flex:1;"><i class="fas fa-link"></i> <span id="verifyBtnText">Verify</span></button>
+    <button id="zkStatusBtn" class="cyber-btn small zk" style="flex:1;"><i class="fas fa-shield-alt"></i> ZK</button>
+  </div>
+  <div style="background:#010518; padding:0.4rem; border-radius:1rem; margin-top:0.5rem; font-size:0.5rem; display:flex; justify-content:space-between;">
+    <span>🔐 <span id="encryptedLabel">Encrypted</span></span>
+    <span id="walletStatus">● <span id="onlineLabel">Online</span></span>
+  </div>
+</div>
+      
       <!-- Staking Card -->
       <div class="neon-card">
         <h3 style="font-size:0.9rem;"><i class="fas fa-layer-group"></i> <span id="stakingTitle">Staking Pool</span></h3>
@@ -1954,6 +2772,34 @@ const API_URL = `${API_BASE}/api/v1`;
 
 // ⏱️ FASE 2A: Timeout padrão para chamadas HTTP
 const API_TIMEOUT_MS = 15000;
+
+// ================================================================
+// 🛡️ PREVENIR ENTER DE RECARREGAR A PÁGINA (bug do dashboard → login)
+// ================================================================
+// Sempre que o usuário apertar Enter em QUALQUER input fora de um form
+// explícito, NÃO deixa o navegador fazer submit implícito / recarregar.
+
+document.addEventListener('keydown', function(e) {
+    if (e.key !== 'Enter') return;
+    
+    const el = e.target;
+    if (!el) return;
+    
+    // Só intercepta input/textarea/select
+    const tag = (el.tagName || '').toUpperCase();
+    if (!['INPUT', 'TEXTAREA', 'SELECT'].includes(tag)) return;
+    
+    // Ignora se estiver num <form> com action (aí é submit legítimo)
+    if (el.form && el.form.getAttribute('action')) return;
+    
+    // Bloqueia o "submit implícito"
+    e.preventDefault();
+    
+    // Se for um input num modal ativo, chama a ação principal do modal
+    // (sendAmount + Enter → confirmar envio, etc.)
+    // Deixa o comportamento específico pra cada modal tratar.
+    
+}, true); // capture=true, roda antes de qualquer outro handler
 
 let authToken = localStorage.getItem('bradicoin_token') || null;
 let currentUser = null;
@@ -2179,8 +3025,9 @@ async function doRegister(email, password, username) {
         syncHistory().catch(() => {});
         loadAirdropInfo().catch(() => {});
     } else {
-        // Fecha a tela de auth e volta para "criar carteira"
-        document.getElementById('authGroup').style.display = 'none';
+         // Fecha a tela de auth e volta para "criar carteira"
+        const importGroup = document.getElementById('importGroup');
+        if (importGroup) importGroup.style.display = 'none';
         showToast('Agora crie sua carteira', 'info');
     }
 }
@@ -2218,6 +3065,8 @@ function logoutLocal() {
     authToken = null;
     currentUser = null;
     localStorage.removeItem('bradicoin_token');
+    storage.removeItem('bradicoin_session_active');
+    storage.removeItem('bradicoin_session_address');
     if (socket) {
         socket.disconnect();
         socket = null;
@@ -2234,7 +3083,7 @@ async function doLogout() {
     }
     logoutLocal();
     showLoginScreen();
-    showToast('👋 Logout realizado', 'info');
+    showToast('👋 Logout successful', 'info');
 }
 
 // ================================================================
@@ -2306,6 +3155,20 @@ async function syncHistory() {
         updateUI();
     } catch (err) {
         console.warn('Erro ao sincronizar histórico:', err.message);
+    }
+}
+
+async function syncTokens() {
+    if (!authToken || !wallet.address) return;
+    try {
+        const res = await apiCall(`/token/list/${wallet.address}`);
+        if (res?.data?.tokens) {
+            wallet.tokens = res.data.tokens;
+            saveWallet();
+            updateTokensUI();
+        }
+    } catch (err) {
+        console.warn('Erro ao sincronizar tokens:', err.message);
     }
 }
 
@@ -2516,6 +3379,51 @@ function generateAddressFromSeed(seed) {
 }
 
 // ================================================================
+// ==================== UNLOCK GUARD (rate limit) =================
+// ================================================================
+const unlockGuard = (() => {
+    const MAX_ATTEMPTS = 5;
+    const LOCK_MS = 5 * 60 * 1000; // 5 min
+    let fails = 0, lockedUntil = 0;
+    return {
+        canTry() {
+            if (Date.now() < lockedUntil) {
+                const mins = Math.ceil((lockedUntil - Date.now()) / 60000);
+                return { ok: false, reason: `Bloqueado por ${mins} min` };
+            }
+            return { ok: true };
+        },
+        registerFail() {
+            fails++;
+            if (fails >= MAX_ATTEMPTS) {
+                lockedUntil = Date.now() + LOCK_MS;
+                fails = 0;
+                return { reason: 'Muitas tentativas. Bloqueado 5 min.' };
+            }
+            return { reason: `Senha incorreta (${MAX_ATTEMPTS - fails} restantes)` };
+        },
+        reset() { fails = 0; lockedUntil = 0; }
+    };
+})();
+
+// ================================================================
+// ==================== VALIDAÇÕES ================================
+// ================================================================
+function validatePasswordStrength(pw) {
+    if (!pw || pw.length < 8) return { ok: false, reason: 'Mínimo 8 caracteres' };
+    if (!/[A-Z]/.test(pw)) return { ok: false, reason: 'Adicione uma letra maiúscula' };
+    if (!/[0-9]/.test(pw)) return { ok: false, reason: 'Adicione um número' };
+    return { ok: true };
+}
+
+function generateReferralCode() {
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    let code = 'BRD-';
+    for (let i = 0; i < 6; i++) code += chars[Math.floor(Math.random() * chars.length)];
+    return code;
+}
+
+// ================================================================
 // ==================== ESTADO DA WALLET ==========================
 // ================================================================
 
@@ -2549,6 +3457,7 @@ let wallet = {
 };
 
 let activeStake = null;
+let stakeLoading = false;
 let tempSeedForCreation = null;
 let isLocked = false;
 let currentLang = 'en';
@@ -2727,6 +3636,9 @@ async function finalizeWalletCreation(password) {
     }
     
     saveWallet();
+
+    storage.setItem('bradicoin_session_active', 'true');
+    storage.setItem('bradicoin_session_address', wallet.address || '');
     
     // 3. Se estiver logado, registra no backend
     if (authToken) {
@@ -2795,7 +3707,10 @@ async function importWalletFromSeed(seedStr, password) {
     }
     
     saveWallet();
-    
+
+    storage.setItem('bradicoin_session_active', 'true');
+    storage.setItem('bradicoin_session_address', wallet.address || '');
+  
     if (authToken) {
         try {
             await registerWalletOnBackend();
@@ -2846,18 +3761,21 @@ async function unlockWallet(password, twoFACode) {
 
     unlockGuard.reset();
     isLocked = false;
+    storage.setItem('bradicoin_session_active', 'true');
+    storage.setItem('bradicoin_session_address', wallet.address || '');
     hideLoginAndShowDashboard();
     updateUI();
     updateSecurityBadge();
     updateTokensUI();
     updateTipsUI();
     updateNFTsUI();
-    showToast("🔓 Carteira desbloqueada!", "success");
+    showToast("🔓 Wallet unlocked!", "success");
     return true;
 }
 
 function lockWalletNow() {
     isLocked = true;
+    storage.removeItem('bradicoin_session_active');
     showToast("🔒 " + (translations[currentLang]?.walletLocked || "Wallet locked"), "info");
     showLoginScreen();
 }
@@ -2897,6 +3815,11 @@ function loadWallet() {
             if (!wallet.notifications) wallet.notifications = [];
             if (!wallet.tips) wallet.tips = { received: [], sent: [], totalReceived: 0, totalSent: 0, tipsEarned: 0 };
             if (!wallet.nfts) wallet.nfts = [];
+            // ✅ restaura saldo real se decoy estava ativo
+            const savedReal = storage.getItem('bradicoin_real_balance');
+            if (savedReal !== null && decoyModeActive) {
+                realBalanceBackup = parseFloat(savedReal);
+            }
             return true;
         }
     } catch(e) {
@@ -2960,7 +3883,8 @@ function updateUI() {
     }
     if (addressEl) addressEl.innerText = wallet.address || "—";
     if (totalTxEl) totalTxEl.innerText = (wallet.transactions || []).length;
-    if (stakedEl) stakedEl.innerText = activeStake ? activeStake.amount.toFixed(2) : "0";
+    if (stakedEl) { const amt = parseFloat(activeStake?.amount ?? 0) || 0; stakedEl.innerText = amt.toFixed(2); }
+    if (totalStakedEl) totalStakedEl.innerText = activeStake ? activeStake.amount.toFixed(2) : "0";
     if (referralEl) referralEl.innerText = wallet.referralCode || generateReferralCode();
     if (totalStakedEl) totalStakedEl.innerText = activeStake ? activeStake.amount.toFixed(2) : "0";
     if (totalTxCountEl) totalTxCountEl.innerText = (wallet.stats?.totalTx || 0);
@@ -3296,8 +4220,7 @@ function updateTokensUI() {
         </div>
     `).join('');
 }
-
-function deleteToken(index) {
+   function deleteToken(index) {
     if (!wallet.tokens[index]) return;
     document.getElementById('confirmDialog').style.display = 'flex';
     document.getElementById('confirmDialogTitle').innerText = translations[currentLang]?.deleteToken || "Delete Token?";
@@ -3313,6 +4236,7 @@ function deleteToken(index) {
         document.getElementById('confirmDialog').style.display = 'none';
     };
 }
+
 
 // ================================================================
 // ==================== CREATE TOKEN FLOW =========================
@@ -3353,72 +4277,179 @@ function openLoanModal(tokenData) {
 
 async function confirmLoanPayment() {
     const password = document.getElementById('loanPassword').value;
-    
+
     if (!password) {
         showToast(translations[currentLang]?.enterPassword || "Enter your password", "error");
         return;
     }
-    
     if (!pendingTokenData) {
         showToast(translations[currentLang]?.noTokenData || "No token data found", "error");
         return;
     }
-    
+    if (!authToken) {
+        showToast('🔒 Faça login para criar tokens on-chain', 'warning');
+        return;
+    }
+
+    // 1. Valida senha localmente (evita enviar senha errada pro backend)
     const decrypted = await decryptSeed(wallet.encryptedSeed, password);
     if (!decrypted) {
         showToast(translations[currentLang]?.wrongPassword || "Wrong password!", "error");
         return;
     }
-    
+
+    // 2. Calcula taxas (igual já faz)
     const totalUsd = pendingTokenData.supply * 1.50;
     const totalBrd = totalUsd / 10;
     const fee = 0.016;
     const totalPay = totalBrd + fee;
-    
+
     if (totalPay > wallet.balance) {
         showToast(translations[currentLang]?.insufficientBalance || "Insufficient balance!", "error");
         return;
     }
-    
-    wallet.balance -= totalPay;
-    wallet.stats.feesPaid += fee;
-    wallet.stats.totalTx += 1;
-    
-    if (!wallet.tokens) wallet.tokens = [];
-    pendingTokenData.createdAt = Date.now();
-    pendingTokenData.id = 'token_' + Date.now();
-    wallet.tokens.push(pendingTokenData);
-    
-    if (!wallet.marketplace) wallet.marketplace = { listedTokens: [] };
-    wallet.marketplace.listedTokens.push({
-        ...pendingTokenData,
-        creator: wallet.address,
-        listedAt: Date.now()
-    });
-    
-    wallet.transactions.unshift({
-        id: Date.now(),
-        type: 'token_created',
-        amount: totalPay,
-        fee: fee,
+
+    // 3. Assina a criação (mesma lógica de signTransaction)
+    const seedWords = decrypted.split(' ');
+    const keyPair = generateKeyPairFromSeed(seedWords);
+    const timestamp = Date.now();
+
+    const nonceData = await apiCall(`/wallet/nonce/${wallet.address}`);
+    const nonce = nonceData.data.nonce;
+
+    const txData = {
+        fromAddress: wallet.address,
+        toAddress: 'Br00000000000000000000000000000000000000', // endereço "mint"
+        amount: '0',
+        fee: fee.toString(),
+        nonce,
+        timestamp,
+        type: 'token_create',
+        // payload específico do token (o backend DEVE incluir isso na mensagem assinada)
         tokenName: pendingTokenData.name,
         tokenSymbol: pendingTokenData.symbol,
-        time: new Date().toISOString(),
-        message: `Created token ${pendingTokenData.name} (${pendingTokenData.symbol})`
-    });
-    
-    addNotification(`🚀 ${translations[currentLang]?.tokenCreatedNotification || 'Token'} "${pendingTokenData.name}" (${pendingTokenData.symbol}) ${translations[currentLang]?.createdAndListed || 'created and listed on marketplace!'}`);
-    sendPushNotification(translations[currentLang]?.tokenCreated || 'Token Created!', `${translations[currentLang]?.yourToken || 'Your token'} ${pendingTokenData.name} (${pendingTokenData.symbol}) ${translations[currentLang]?.isNowLive || 'is now live!'}`);
-    
-    saveWallet();
-    updateUI();
-    updateTokensUI();
-    
-    document.getElementById('createLoanModal').style.display = 'none';
-    const tokenName = pendingTokenData.name;
-    pendingTokenData = null;
-    
-    showToast(`✅ ${translations[currentLang]?.token || 'Token'} "${tokenName}" ${translations[currentLang]?.createdAndListed || 'created and listed on marketplace!'}`, "success");
+        tokenSupply: pendingTokenData.supply.toString(),
+        tokenLogo: pendingTokenData.logo || ''
+    };
+
+    // ⚠️ O backend precisa assinar EXATAMENTE estes campos.
+    // Ajuste signTransaction() em crypto.js para incluir token* no payload,
+    // ou use a versão abaixo:
+    const msg = [
+        txData.fromAddress,
+        txData.toAddress,
+        txData.amount,
+        txData.fee,
+        txData.nonce,
+        txData.timestamp,
+        txData.type,
+        txData.tokenName,
+        txData.tokenSymbol,
+        txData.tokenSupply,
+        txData.tokenLogo || ''
+    ].join('|');
+
+    const EC = elliptic.ec;
+    const ec = new EC('secp256k1');
+    const kp = ec.keyFromPrivate(keyPair.privateKey);
+    const msgHashHex = CryptoJS.SHA256(msg).toString();
+    txData.signature = kp.sign(msgHashHex, { canonical: true }).toDER('hex');
+    txData.publicKey = keyPair.publicKey;
+
+    // 4. Bloqueia botão
+    const btn = document.getElementById('confirmLoanBtn');
+    const originalHTML = btn.innerHTML;
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Creating token...';
+
+    try {
+        // 5. Chama o backend REAL
+        const res = await apiCall('/token/create', {
+            method: 'POST',
+            body: txData
+        });
+
+        if (!res?.success || !res?.data) {
+            throw new Error(res?.error || 'Token creation failed');
+        }
+
+        const created = res.data;
+
+        // 6. Atualiza estado local SÓ com o que o backend confirmou
+        wallet.balance = parseFloat(created.newBalance ?? wallet.balance - totalPay);
+        wallet.stats.feesPaid += fee;
+        wallet.stats.totalTx += 1;
+
+        if (!wallet.tokens) wallet.tokens = [];
+        wallet.tokens.push({
+            id: created.tokenId,
+            name: created.name,
+            symbol: created.symbol,
+            supply: created.supply,
+            logo: pendingTokenData.logo || null,
+            price: 1.50,
+            creator: wallet.address,
+            txHash: created.txHash,
+            createdAt: new Date(created.createdAt).getTime()
+        });
+
+        wallet.transactions.unshift({
+            id: Date.now(),
+            type: 'token_created',
+            amount: totalPay,
+            fee: fee,
+            tokenName: created.name,
+            tokenSymbol: created.symbol,
+            txHash: created.txHash,
+            time: new Date().toISOString(),
+            message: `Created token ${created.name} (${created.symbol}) on-chain`
+        });
+
+        addNotification(
+            `🚀 Token "${created.name}" (${created.symbol}) criado on-chain!`,
+            'success'
+        );
+        sendPushNotification(
+            'Token Created!',
+            `${created.name} (${created.symbol}) está na blockchain!`
+        );
+
+        saveWallet();
+        updateUI();
+        updateTokensUI();
+
+        // 7. Fecha modal e mostra txHash
+        document.getElementById('createLoanModal').style.display = 'none';
+        const name = created.name;
+        pendingTokenData = null;
+
+        showToast(
+            `✅ Token "${name}" criado! TX: ${created.txHash.substring(0, 12)}...`,
+            'success'
+        );
+
+        // 8. Sincroniza com a blockchain
+        syncBalance().catch(() => {});
+        syncHistory().catch(() => {});
+
+    } catch (err) {
+        console.error('[token/create] erro:', err);
+
+        if (err.status === 400) {
+            showToast('❌ ' + (err.data?.error || 'Dados inválidos'), 'error');
+        } else if (err.status === 409) {
+            showToast('❌ Já existe um token com esse símbolo', 'error');
+        } else if (err.status === 402) {
+            showToast('❌ Saldo insuficiente para a taxa', 'error');
+        } else if (err.code === 'TIMEOUT') {
+            showToast('⏱️ Servidor demorou. Verifique se o token foi criado antes de tentar de novo.', 'warning');
+        } else {
+            showToast('❌ ' + (err.message || 'Falha ao criar token'), 'error');
+        }
+    } finally {
+        btn.disabled = false;
+        btn.innerHTML = originalHTML;
+    }
 }
 
 // ================================================================
@@ -3502,38 +4533,47 @@ async function loadActiveStake() {
 // ---------- HIDRATAR UI DE STAKING ----------
 async function hydrateStakeUI() {
     if (!authToken) return;
+    if (stakeLoading) return;
+    stakeLoading = true;
 
-    // 1. Carrega os pools
-    await loadStakingPools();
+    try {
+        // 1. Carrega os pools
+        await loadStakingPools();
 
-    // 2. Popula o <select> dinamicamente
-    const select = document.getElementById('stakePoolSelect');
-    if (select && Array.isArray(stakingPools) && stakingPools.length > 0) {
-        select.innerHTML = '';
-        stakingPools.forEach(pool => {
-            const opt = document.createElement('option');
-            opt.value = pool.key;
-            const icon = pool.key === '24h' ? '📅'
-                       : pool.key === '7d'  ? '📆'
-                       : pool.key === '30d' ? '🗓️' : '💎';
-            opt.textContent = `${icon} ${pool.name || pool.key} (min ${pool.minStake || '?'} BRD)`;
-            select.appendChild(opt);
-        });
-        console.log('✅ <select> de pools populado:', stakingPools.map(p => p.key));
+        // 2. Popula o <select> dinamicamente
+        const select = document.getElementById('stakePoolSelect');
+        if (select && Array.isArray(stakingPools) && stakingPools.length > 0) {
+            select.innerHTML = '';
+            stakingPools.forEach(pool => {
+                const opt = document.createElement('option');
+                opt.value = pool.key;
+                const icon = pool.key === '24h' ? '📅'
+                           : pool.key === '7d'  ? '📆'
+                           : pool.key === '30d' ? '🗓️' : '💎';
+                opt.textContent = `${icon} ${pool.name || pool.key} (min ${pool.minStake || '?'} BRD)`;
+                select.appendChild(opt);
+            });
+            console.log('✅ <select> de pools populado:', stakingPools.map(p => p.key));
 
-        // Atualiza labels de APR/mínimo da UI (primeiro pool por padrão)
-        const first = stakingPools[0];
-        const aprLabel = document.getElementById('stakeAprLabel');
-        if (aprLabel && first.apr) aprLabel.innerText = 'APR: ' + first.apr + '%';
-        const minInfo = document.getElementById('stakeMinText');
-        if (minInfo && first.minStake) minInfo.innerText = 'Mín: ' + first.minStake + ' BRD';
+            // Atualiza labels de APR/mínimo da UI (primeiro pool por padrão)
+            const first = stakingPools[0];
+            const aprLabel = document.getElementById('stakeAprLabel');
+            if (aprLabel && first.apr) aprLabel.innerText = 'APR: ' + first.apr + '%';
+            const minInfo = document.getElementById('stakeMinText');
+            if (minInfo && first.minStake) minInfo.innerText = 'Mín: ' + first.minStake + ' BRD';
+        }
+
+        // 3. Carrega o stake ativo
+        await loadActiveStake();
+
+        // 4. Atualiza a UI com o stake carregado
+        updateUI();
+
+    } catch (err) {
+        console.error('❌ Erro em hydrateStakeUI:', err);
+    } finally {
+        stakeLoading = false;
     }
-
-    // 3. Carrega o stake ativo
-    await loadActiveStake();
-
-    // 4. Atualiza a UI com o stake carregado
-    updateUI();
 }
 
 // ---------- CRIAR STAKE ----------
@@ -4006,6 +5046,80 @@ function refreshMarketplace() {
 }
 
 // ================================================================
+// ============ MARKETPLACE POR CATEGORIAS ========================
+// ================================================================
+
+// Adicione só marcas que realmente aceitam BRD:
+// { name:'Nome', desc:'Descrição curta', url:'https://...', logo:'https://...' }
+const MARKETPLACE_PARTNERS = {
+    food: [], shopping: [], automotive: [], jewelry: [], electronics: []
+};
+
+function escapeHtml(str) {
+    return String(str ?? '').replace(/[&<>"']/g, c => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[c]));
+}
+
+function showMarketplaceCategories() {
+    document.getElementById('marketplaceCategoriesModal').style.display = 'flex';
+}
+function closeMarketplaceCategories() {
+    document.getElementById('marketplaceCategoriesModal').style.display = 'none';
+}
+
+function openMarketplaceCategory(key) {
+    const card = document.querySelector(`.mp-category-card[onclick="openMarketplaceCategory('${key}')"]`);
+    const name = card?.querySelector('.mp-cat-name')?.innerText || key;
+    const desc = card?.querySelector('.mp-cat-desc')?.innerText || '';
+    const iconClass = [...(card?.querySelector('.mp-cat-icon')?.classList || [])]
+        .find(c => c.startsWith('fa-')) || 'fa-store';
+
+    document.getElementById('mpCategoryTitle').innerText = name.toUpperCase();
+    document.getElementById('mpCategoryDesc').innerText = desc;
+    document.getElementById('mpCategoryIcon').className = `fas ${iconClass} mp-header-icon`;
+
+    const list = document.getElementById('mpPartnersList');
+    const partners = MARKETPLACE_PARTNERS[key] || [];
+    const t = Object.assign({}, translations.en, translations[currentLang] || {});
+
+    if (partners.length === 0) {
+        list.innerHTML = `<div class="mp-partners-empty">${escapeHtml(t.mpComingSoon)}</div>`;
+    } else {
+        list.innerHTML = partners.map(p => {
+            const okUrl = /^https:\/\//i.test(p.url || '');
+            const okLogo = /^https:\/\//i.test(p.logo || '');
+            return `<div class="mp-partner-card">
+                ${okLogo ? `<img src="${escapeHtml(p.logo)}" alt="${escapeHtml(p.name)}" loading="lazy">` : ''}
+                <div class="mp-partner-name">${escapeHtml(p.name)}</div>
+                <div class="mp-partner-desc">${escapeHtml(p.desc || '')}</div>
+                ${okUrl ? `<a href="${escapeHtml(p.url)}" target="_blank" rel="noopener noreferrer" class="cyber-btn marketplace-neon small" style="text-decoration:none;width:100%;"><i class="fas fa-external-link-alt"></i> Visit</a>` : ''}
+            </div>`;
+        }).join('');
+    }
+
+    closeMarketplaceCategories();
+    document.getElementById('marketplaceCategoryModal').style.display = 'flex';
+}
+
+function backToMarketplaceCategories() {
+    document.getElementById('marketplaceCategoryModal').style.display = 'none';
+    showMarketplaceCategories();
+}
+function closeMarketplaceCategory() {
+    document.getElementById('marketplaceCategoryModal').style.display = 'none';
+}
+
+// Esc fecha os modais do marketplace
+document.addEventListener('keydown', function(e) {
+    if (e.key !== 'Escape') return;
+    ['marketplaceCategoriesModal', 'marketplaceCategoryModal'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.style.display = 'none';
+    });
+});
+
+// ================================================================
 // ==================== NFT FUNÇÕES ===============================
 // ================================================================
 
@@ -4303,6 +5417,34 @@ function sendPushNotification(title, body) {
 }
 
 // ================================================================
+// ============ BUY BRADICOIN — MODAL =============================
+// ================================================================
+function showBuyBradicoinModal() {
+    // 1. Verifica wallet
+    if (!wallet || !wallet.address) {
+        showToast('👛 Create or import a wallet first', 'error');
+        return;
+    }
+
+    // 2. Pré-preenche a wallet BradiCoin (recebe)
+    const toInput = document.getElementById('buyToWallet');
+    if (toInput) toInput.value = wallet.address;
+
+    // 3. Limpa os campos
+    const fromInput = document.getElementById('buyFromWallet');
+    const amountInput = document.getElementById('buyAmountBrd');
+    if (fromInput) fromInput.value = '';
+    if (amountInput) amountInput.value = '';
+    document.getElementById('buyCurrencySelect').value = 'BNB|bsc';
+
+    // 4. Esconde resumo
+    document.getElementById('buySummary').style.display = 'none';
+
+    // 5. Abre o modal
+    document.getElementById('buyBradicoinModal').style.display = 'flex';
+}
+
+// ================================================================
 // ==================== QR CODE FUNCTIONS =========================
 // ================================================================
 function showReceiveModal() {
@@ -4510,7 +5652,7 @@ const translations = {
         scanQR: "Scan QR code with Google Authenticator", minStake: "Minimum stake is 1 BRD",
         activeStakeExists: "Active stake exists", staked: "Staked", for24h: "for 24h at 18% APR",
         stakeLocked: "Stake locked for", moreHours: "more hours", unstaked: "Unstaked!",
-        twoFAActive: "2FA Active", twoFAOff: "2FA Off"
+        twoFAActive: "2FA Active", twoFAOff: "2FA Off",
     },
     pt: {
         mainTitle: "BRADICOIN", subtitle: "Carteira Cripto Segura", desc: "Criar · Importar · Stake · Ganhar",
@@ -4644,7 +5786,23 @@ const translations = {
         scanQR: "Digitalize o QR Code com o Google Authenticator", minStake: "Stake mínimo é 1 BRD",
         activeStakeExists: "Stake ativo existe", staked: "Em stake", for24h: "por 24h a 18% APR",
         stakeLocked: "Stake bloqueado por", moreHours: "horas", unstaked: "Retirado!",
-        twoFAActive: "2FA Ativo", twoFAOff: "2FA Desativado"
+        twoFAActive: "2FA Ativo", twoFAOff: "2FA Desativado",
+        buyBradicoinBtn: "Comprar Bradicoin",
+        buyModalTitle: "🛒 Comprar Bradicoin",
+        buyModalSub: "Selecione o método de pagamento e o valor",
+        buyCurrencyLabel: "💰 Moeda de Pagamento",
+        buyFromWalletLabel: "📤 Sua Carteira de Origem",
+        buyFromWalletPlaceholder: "Sua carteira BTC/ETH/SOL/BNB/USDT",
+        buyToWalletLabel: "📥 Sua Carteira BradiCoin (receber)",
+        buyToWalletPlaceholder: "Sua carteira BradiCoin",
+        buyToWalletHint: "🔒 Preenchida automaticamente com sua carteira",
+        buyAmountLabel: "💎 Valor em BRD",
+        buyAmountPlaceholder: "0,00",
+        buySumCurrencyLabel: "Moeda",
+        buySumAmountLabel: "Você compra",
+        buySumToLabel: "Recebendo em",
+        buyModalOkText: "OK — Confirmar",
+        buyModalCancelText: "Cancelar",
     },
     es: {
         mainTitle: "BRADICOIN", subtitle: "Billetera Cripto Segura", desc: "Crear · Importar · Stake · Ganar",
@@ -4778,7 +5936,23 @@ const translations = {
         scanQR: "Escanea el QR Code con Google Authenticator", minStake: "El stake mínimo es 1 BRD",
         activeStakeExists: "Stake activo existe", staked: "En stake", for24h: "por 24h al 18% APR",
         stakeLocked: "Stake bloqueado por", moreHours: "horas", unstaked: "¡Retirado!",
-        twoFAActive: "2FA Activo", twoFAOff: "2FA Desactivado"
+        twoFAActive: "2FA Activo", twoFAOff: "2FA Desactivado",
+        buyBradicoinBtn: "Comprar Bradicoin",
+        buyModalTitle: "🛒 Comprar Bradicoin",
+        buyModalSub: "Selecciona el método de pago y el monto",
+        buyCurrencyLabel: "💰 Moneda de Pago",
+        buyFromWalletLabel: "📤 Tu Billetera de Origen",
+        buyFromWalletPlaceholder: "Tu billetera BTC/ETH/SOL/BNB/USDT",
+        buyToWalletLabel: "📥 Tu Billetera BradiCoin (recibir)",
+        buyToWalletPlaceholder: "Tu billetera BradiCoin",
+        buyToWalletHint: "🔒 Completada automáticamente con tu billetera",
+        buyAmountLabel: "💎 Monto en BRD",
+        buyAmountPlaceholder: "0,00",
+        buySumCurrencyLabel: "Moneda",
+        buySumAmountLabel: "Tú compras",
+        buySumToLabel: "Recibiendo en",
+        buyModalOkText: "OK — Confirmar",
+        buyModalCancelText: "Cancelar",
     },
     ar: {
         mainTitle: "برادي كوين", subtitle: "محفظة آمنة", desc: "إنشاء · استيراد · حصة · ربح",
@@ -4912,7 +6086,23 @@ const translations = {
         scanQR: "امسح رمز QR باستخدام Google Authenticator", minStake: "الحد الأدنى للحجز هو 1 BRD",
         activeStakeExists: "يوجد حجز نشط", staked: "محجوز", for24h: "لمدة 24 ساعة بمعدل 18% APR",
         stakeLocked: "الحجز مقفل لمدة", moreHours: "ساعات", unstaked: "تم السحب!",
-        twoFAActive: "2FA نشط", twoFAOff: "2FA غير نشط"
+        twoFAActive: "2FA نشط", twoFAOff: "2FA غير نشط",
+        buyBradicoinBtn: "شراء براديكوين",
+        buyModalTitle: "🛒 شراء براديكوين",
+        buyModalSub: "اختر طريقة الدفع والمبلغ",
+        buyCurrencyLabel: "💰 عملة الدفع",
+        buyFromWalletLabel: "📤 محفظة الإرسال",
+        buyFromWalletPlaceholder: "محفظتك BTC/ETH/SOL/BNB/USDT",
+        buyToWalletLabel: "📥 محفظة براديكوين (استلام)",
+        buyToWalletPlaceholder: "محفظة براديكوين الخاصة بك",
+        buyToWalletHint: "🔒 تم ملؤها تلقائيًا من محفظتك",
+        buyAmountLabel: "💎 المبلغ بـ BRD",
+        buyAmountPlaceholder: "0.00",
+        buySumCurrencyLabel: "العملة",
+        buySumAmountLabel: "أنت تشتري",
+        buySumToLabel: "الاستلام في",
+        buyModalOkText: "موافق — تأكيد",
+        buyModalCancelText: "إلغاء",
     },
     de: {
         mainTitle: "BRADICOIN", subtitle: "Sichere Krypto-Wallet", desc: "Erstellen · Importieren · Stake · Verdienen",
@@ -5046,7 +6236,23 @@ const translations = {
         scanQR: "Scannen Sie den QR-Code mit Google Authenticator", minStake: "Mindest-Stake ist 1 BRD",
         activeStakeExists: "Aktiver Stake vorhanden", staked: "Eingesetzt", for24h: "für 24h bei 18% APR",
         stakeLocked: "Stake gesperrt für", moreHours: "Stunden", unstaked: "Ausgezahlt!",
-        twoFAActive: "2FA Aktiv", twoFAOff: "2FA Inaktiv"
+        twoFAActive: "2FA Aktiv", twoFAOff: "2FA Inaktiv",
+        buyBradicoinBtn: "Bradicoin kaufen",
+        buyModalTitle: "🛒 Bradicoin kaufen",
+        buyModalSub: "Zahlungsmethode und Betrag auswählen",
+        buyCurrencyLabel: "💰 Zahlungswährung",
+        buyFromWalletLabel: "📤 Ihre Absender-Wallet",
+        buyFromWalletPlaceholder: "Ihre BTC/ETH/SOL/BNB/USDT-Wallet",
+        buyToWalletLabel: "📥 Ihre BradiCoin-Wallet (empfangen)",
+        buyToWalletPlaceholder: "Ihre BradiCoin-Wallet",
+        buyToWalletHint: "🔒 Automatisch aus Ihrer Wallet ausgefüllt",
+        buyAmountLabel: "💎 Betrag in BRD",
+        buyAmountPlaceholder: "0,00",
+        buySumCurrencyLabel: "Währung",
+        buySumAmountLabel: "Sie kaufen",
+        buySumToLabel: "Empfang auf",
+        buyModalOkText: "OK — Bestätigen",
+        buyModalCancelText: "Abbrechen",
     },
     it: {
         mainTitle: "BRADICOIN", subtitle: "Portafoglio Crypto Sicuro", desc: "Crea · Importa · Stake · Guadagna",
@@ -5180,7 +6386,23 @@ const translations = {
         scanQR: "Scansiona il QR Code con Google Authenticator", minStake: "Lo stake minimo è 1 BRD",
         activeStakeExists: "Stake attivo esistente", staked: "In stake", for24h: "per 24h al 18% APR",
         stakeLocked: "Stake bloccato per", moreHours: "ore", unstaked: "Ritirato!",
-        twoFAActive: "2FA Attivo", twoFAOff: "2FA Disattivato"
+        twoFAActive: "2FA Attivo", twoFAOff: "2FA Disattivato",
+        buyBradicoinBtn: "Acquista Bradicoin",
+        buyModalTitle: "🛒 Acquista Bradicoin",
+        buyModalSub: "Seleziona il metodo di pagamento e l'importo",
+        buyCurrencyLabel: "💰 Valuta di Pagamento",
+        buyFromWalletLabel: "📤 Il Tuo Portafoglio di Origine",
+        buyFromWalletPlaceholder: "Il tuo portafoglio BTC/ETH/SOL/BNB/USDT",
+        buyToWalletLabel: "📥 Il Tuo Portafoglio BradiCoin (ricevi)",
+        buyToWalletPlaceholder: "Il tuo portafoglio BradiCoin",
+        buyToWalletHint: "🔒 Compilato automaticamente dal tuo portafoglio",
+        buyAmountLabel: "💎 Importo in BRD",
+        buyAmountPlaceholder: "0,00",
+        buySumCurrencyLabel: "Valuta",
+        buySumAmountLabel: "Tu acquisti",
+        buySumToLabel: "Ricezione su",
+        buyModalOkText: "OK — Conferma",
+        buyModalCancelText: "Annulla",
     },
     fr: {
         mainTitle: "BRADICOIN", subtitle: "Portefeuille Crypto Sécurisé", desc: "Créer · Importer · Stake · Gagner",
@@ -5314,7 +6536,23 @@ const translations = {
         scanQR: "Scannez le QR Code avec Google Authenticator", minStake: "Le stake minimum est de 1 BRD",
         activeStakeExists: "Stake actif existant", staked: "En stake", for24h: "pendant 24h à 18% APR",
         stakeLocked: "Stake verrouillé pour", moreHours: "heures", unstaked: "Retiré!",
-        twoFAActive: "2FA Actif", twoFAOff: "2FA Désactivé"
+        twoFAActive: "2FA Actif", twoFAOff: "2FA Désactivé",
+        buyBradicoinBtn: "Acheter Bradicoin",
+        buyModalTitle: "🛒 Acheter Bradicoin",
+        buyModalSub: "Sélectionnez le mode de paiement et le montant",
+        buyCurrencyLabel: "💰 Devise de Paiement",
+        buyFromWalletLabel: "📤 Votre Portefeuille d'Origine",
+        buyFromWalletPlaceholder: "Votre portefeuille BTC/ETH/SOL/BNB/USDT",
+        buyToWalletLabel: "📥 Votre Portefeuille BradiCoin (recevoir)",
+        buyToWalletPlaceholder: "Votre portefeuille BradiCoin",
+        buyToWalletHint: "🔒 Rempli automatiquement depuis votre portefeuille",
+        buyAmountLabel: "💎 Montant en BRD",
+        buyAmountPlaceholder: "0,00",
+        buySumCurrencyLabel: "Devise",
+        buySumAmountLabel: "Vous achetez",
+        buySumToLabel: "Réception sur",
+        buyModalOkText: "OK — Confirmer",
+        buyModalCancelText: "Annuler",
     },
     ru: {
         mainTitle: "BRADICOIN", subtitle: "Безопасный крипто-кошелек", desc: "Создать · Импортировать · Ставка · Заработать",
@@ -5448,7 +6686,23 @@ const translations = {
         scanQR: "Отсканируйте QR-код с помощью Google Authenticator", minStake: "Минимальная ставка - 1 BRD",
         activeStakeExists: "Активная ставка существует", staked: "В ставке", for24h: "на 24ч под 18% годовых",
         stakeLocked: "Ставка заблокирована на", moreHours: "часов", unstaked: "Выведено!",
-        twoFAActive: "2FA Активна", twoFAOff: "2FA Неактивна"
+        twoFAActive: "2FA Активна", twoFAOff: "2FA Неактивна",
+        buyBradicoinBtn: "Купить Bradicoin",
+        buyModalTitle: "🛒 Купить Bradicoin",
+        buyModalSub: "Выберите способ оплаты и сумму",
+        buyCurrencyLabel: "💰 Валюта платежа",
+        buyFromWalletLabel: "📤 Ваш кошелек-отправитель",
+        buyFromWalletPlaceholder: "Ваш кошелек BTC/ETH/SOL/BNB/USDT",
+        buyToWalletLabel: "📥 Ваш кошелек BradiCoin (получение)",
+        buyToWalletPlaceholder: "Ваш кошелек BradiCoin",
+        buyToWalletHint: "🔒 Заполнено автоматически из вашего кошелька",
+        buyAmountLabel: "💎 Сумма в BRD",
+        buyAmountPlaceholder: "0,00",
+        buySumCurrencyLabel: "Валюта",
+        buySumAmountLabel: "Вы покупаете",
+        buySumToLabel: "Получение на",
+        buyModalOkText: "ОК — Подтвердить",
+        buyModalCancelText: "Отмена",
     },
     ko: {
         mainTitle: "BRADICOIN", subtitle: "안전한 암호화폐 지갑", desc: "생성 · 가져오기 · 스테이킹 · 수익",
@@ -5582,9 +6836,38 @@ const translations = {
         scanQR: "Google Authenticator로 QR 코드를 스캔하세요", minStake: "최소 스테이킹은 1 BRD입니다",
         activeStakeExists: "활성 스테이킹이 존재합니다", staked: "스테이킹됨", for24h: "24시간 동안 18% APR",
         stakeLocked: "스테이킹 잠금 시간", moreHours: "시간", unstaked: "출금 완료!",
-        twoFAActive: "2FA 활성", twoFAOff: "2FA 비활성"
+        twoFAActive: "2FA 활성", twoFAOff: "2FA 비활성",
+        buyBradicoinBtn: "브래디코인 구매",
+        buyModalTitle: "🛒 브래디코인 구매",
+        buyModalSub: "결제 수단과 금액을 선택하세요",
+        buyCurrencyLabel: "💰 결제 화폐",
+        buyFromWalletLabel: "📤 보내는 지갑",
+        buyFromWalletPlaceholder: "BTC/ETH/SOL/BNB/USDT 지갑 주소",
+        buyToWalletLabel: "📥 브래디코인 지갑 (받기)",
+        buyToWalletPlaceholder: "브래디코인 지갑",
+        buyToWalletHint: "🔒 지갑에서 자동으로 채워짐",
+        buyAmountLabel: "💎 BRD 금액",
+        buyAmountPlaceholder: "0.00",
+        buySumCurrencyLabel: "화폐",
+        buySumAmountLabel: "구매 금액",
+        buySumToLabel: "수신 지갑",
+        buyModalOkText: "OK — 확인",
+        buyModalCancelText: "취소",
     }
 };
+
+const marketplaceTranslations = {
+    en: { marketplaceBtnText: "Marketplace", mpCatTitle: "🛒 MARKETPLACE", mpCatDesc: "Discover brands that accept BradiCoin (BRD)", mpCatCloseText: "Close", mpCatCloseText2: "Close", mpBackText: "Back", mpComingSoon: "🚀 Partner brands coming soon in this category!" },
+    pt: { marketplaceBtnText: "Marketplace", mpCatTitle: "🛒 MARKETPLACE", mpCatDesc: "Descubra marcas que aceitam BradiCoin (BRD)", mpCatCloseText: "Fechar", mpCatCloseText2: "Fechar", mpBackText: "Voltar", mpComingSoon: "🚀 Marcas parceiras em breve nesta categoria!" },
+    es: { marketplaceBtnText: "Marketplace", mpCatTitle: "🛒 MARKETPLACE", mpCatDesc: "Descubre marcas que aceptan BradiCoin (BRD)", mpCatCloseText: "Cerrar", mpCatCloseText2: "Cerrar", mpBackText: "Volver", mpComingSoon: "🚀 ¡Marcas asociadas próximamente en esta categoría!" },
+    ar: { marketplaceBtnText: "السوق", mpCatTitle: "🛒 السوق", mpCatDesc: "اكتشف العلامات التجارية التي تقبل BradiCoin (BRD)", mpCatCloseText: "إغلاق", mpCatCloseText2: "إغلاق", mpBackText: "رجوع", mpComingSoon: "🚀 علامات تجارية شريكة قريبًا في هذه الفئة!" },
+    de: { marketplaceBtnText: "Marktplatz", mpCatTitle: "🛒 MARKTPLATZ", mpCatDesc: "Entdecken Sie Marken, die BradiCoin (BRD) akzeptieren", mpCatCloseText: "Schließen", mpCatCloseText2: "Schließen", mpBackText: "Zurück", mpComingSoon: "🚀 Partnermarken bald in dieser Kategorie!" },
+    it: { marketplaceBtnText: "Marketplace", mpCatTitle: "🛒 MARKETPLACE", mpCatDesc: "Scopri i marchi che accettano BradiCoin (BRD)", mpCatCloseText: "Chiudi", mpCatCloseText2: "Chiudi", mpBackText: "Indietro", mpComingSoon: "🚀 Marchi partner in arrivo in questa categoria!" },
+    fr: { marketplaceBtnText: "Marketplace", mpCatTitle: "🛒 MARKETPLACE", mpCatDesc: "Découvrez les marques qui acceptent BradiCoin (BRD)", mpCatCloseText: "Fermer", mpCatCloseText2: "Fermer", mpBackText: "Retour", mpComingSoon: "🚀 Marques partenaires bientôt dans cette catégorie !" },
+    ru: { marketplaceBtnText: "Маркетплейс", mpCatTitle: "🛒 МАРКЕТПЛЕЙС", mpCatDesc: "Откройте для себя бренды, принимающие BradiCoin (BRD)", mpCatCloseText: "Закрыть", mpCatCloseText2: "Закрыть", mpBackText: "Назад", mpComingSoon: "🚀 Бренды-партнёры скоро появятся в этой категории!" },
+    ko: { marketplaceBtnText: "마켓플레이스", mpCatTitle: "🛒 마켓플레이스", mpCatDesc: "BradiCoin(BRD)을 받는 브랜드를 찾아보세요", mpCatCloseText: "닫기", mpCatCloseText2: "닫기", mpBackText: "뒤로", mpComingSoon: "🚀 이 카테고리의 파트너 브랜드가 곧 추가됩니다!" }
+};
+Object.keys(marketplaceTranslations).forEach(l => Object.assign(translations[l], marketplaceTranslations[l]));
 
 function updateLanguage() {
     // Fallback: se faltar uma chave no idioma atual, usa a do inglês
@@ -5901,8 +7184,20 @@ function updateLanguage() {
         tipsDashBtnLabel: document.getElementById('tipsDashBtnLabel'),
         tokenBtnLabel: document.getElementById('tokenBtnLabel'),
         lockBtnLabel: document.getElementById('lockBtnLabel'),
-        // Top bar
-        // Already mapped above
+        buyBradicoinBtnLabel: document.getElementById('buyBradicoinBtnLabel'),
+        buyModalTitle: document.getElementById('buyModalTitle'),
+        buyModalSub: document.getElementById('buyModalSub'),
+        buyCurrencyLabel: document.getElementById('buyCurrencyLabel'),
+        buyFromWalletLabel: document.getElementById('buyFromWalletLabel'),
+        buyToWalletLabel: document.getElementById('buyToWalletLabel'),
+        buyToWalletHint: document.getElementById('buyToWalletHint'),
+        buyAmountLabel: document.getElementById('buyAmountLabel'),
+        buySumCurrencyLabel: document.getElementById('sumCurrencyLabel'),
+        buySumAmountLabel: document.getElementById('sumAmountLabel'),
+        buySumToLabel: document.getElementById('sumToLabel'),
+        buyModalOkText: document.getElementById('buyModalOkText'),
+        buyModalCancelText: document.getElementById('buyModalCancelText'),
+    
     };
     
     // Update all mapped elements
@@ -6035,11 +7330,6 @@ function updateLanguage() {
     } else {
         document.body.classList.remove('rtl');
     }
-    
-    // Update language buttons
-    document.querySelectorAll('.lang-btn').forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.lang === currentLang);
-    });
 }
 
 function setLanguage(lang) {
@@ -6079,17 +7369,19 @@ async function registerBiometric(userId, userName) {
             showToast("Biometria não suportada", "error");
             return false;
         }
-        if (location.protocol === 'file:') {
-            showToast("Biometria só funciona em https ou localhost", "error");
+        if (!window.isSecureContext && location.hostname !== 'localhost') {
+            showToast("Biometria só funciona em HTTPS ou localhost", "error");
             return false;
         }
 
-        let walletPassword = document.getElementById('unlockPasswordInput')?.value
+        // ✅ Usa o input do modal (não bloqueia PWA)
+        let walletPassword = document.getElementById('bioSetupPassword')?.value
+                          || document.getElementById('unlockPasswordInput')?.value
                           || document.getElementById('walletPasswordInput')?.value
                           || '';
         if (!walletPassword) {
-            walletPassword = prompt("Digite a senha da carteira (1 vez):");
-            if (!walletPassword) return false;
+            showToast("🔑 Digite a senha da carteira primeiro", "error");
+            return false;
         }
 
         const testSeed = await decryptSeed(wallet.encryptedSeed, walletPassword);
@@ -6198,6 +7490,8 @@ async function authenticateWithBiometric() {
 
         isLocked = false;
         unlockGuard.reset();
+        storage.setItem('bradicoin_session_active', 'true');
+        storage.setItem('bradicoin_session_address', wallet.address || '');
         hideLoginAndShowDashboard();
         updateUI();
         updateSecurityBadge();
@@ -6302,40 +7596,191 @@ function updateBiometricUI() {
 /* ================================================================
  * Biometric setup — called from Settings button
  * ================================================================ */
-async function setupBiometricFromSettings() {
+/* ================================================================
+ * BIOMETRIC SETUP — Nova versão com modal interativo
+ * ================================================================ */
+
+function detectDeviceType() {
+    const ua = navigator.userAgent.toLowerCase();
+    const platform = navigator.platform?.toLowerCase() || '';
+    if (/iphone|ipad|ipod/.test(ua)) return { type: 'ios', label: 'iOS (iPhone/iPad)' };
+    if (/android/.test(ua)) return { type: 'android', label: 'Android' };
+    if (/macintosh|mac os x/.test(ua) || platform.includes('mac')) return { type: 'mac', label: 'macOS' };
+    if (/windows/.test(ua) || platform.includes('win')) return { type: 'windows', label: 'Windows' };
+    if (/linux/.test(ua) && !/android/.test(ua)) return { type: 'linux', label: 'Linux' };
+    return { type: 'unknown', label: 'Unknown Device' };
+}
+
+function getBiometricInstructions(deviceType) {
+    const instructions = {
+        windows: `<strong>Windows Hello</strong> deve estar configurado:<br>
+            1. Abra <strong>Configurações → Contas → Opções de entrada</strong><br>
+            2. Ative <strong>Windows Hello Face / Fingerprint / PIN</strong><br>
+            3. Volte aqui e clique em <strong>Test Biometrics</strong>`,
+        mac: `<strong>Touch ID</strong> deve estar configurado:<br>
+            1. Abra <strong>Ajustes do Sistema → Touch ID e Senha</strong><br>
+            2. Adicione uma impressão digital<br>
+            3. Volte aqui e clique em <strong>Test Biometrics</strong>`,
+        android: `<strong>Digital / Face</strong> deve estar configurado:<br>
+            1. Abra <strong>Configurações → Segurança → Biometria</strong><br>
+            2. Cadastre sua digital ou rosto<br>
+            3. Volte aqui e clique em <strong>Test Biometrics</strong>`,
+        ios: `<strong>Face ID / Touch ID</strong> deve estar configurado:<br>
+            1. Abra <strong>Ajustes → Face ID e Senha</strong><br>
+            2. Configure o Face ID ou Touch ID<br>
+            3. Volte aqui e clique em <strong>Test Biometrics</strong>`,
+        linux: `<strong>Fingerprint</strong> deve estar configurado:<br>
+            1. Instale <strong>fprintd</strong> e <strong>libpam-fprintd</strong><br>
+            2. Registre sua digital: <code>fprintd-enroll</code><br>
+            3. Volte aqui e clique em <strong>Test Biometrics</strong>`,
+        unknown: `Configure a biometria do seu dispositivo nas configurações do sistema, depois volte aqui e clique em <strong>Test Biometrics</strong>.`
+    };
+    return instructions[deviceType] || instructions.unknown;
+}
+
+async function openBiometricSetupModal() {
     if (!wallet || !wallet.encryptedSeed) {
         showToast('👛 Create or import a wallet first', 'error');
         return;
     }
 
-    if (!isBiometricSupported()) {
-        showToast('❌ Biometrics not supported on this device', 'error');
-        return;
-    }
-
-    const hasPlatform = await hasBiometricCredential();
-    if (!hasPlatform) {
-        showToast('❌ No biometrics enrolled on device (enable in system settings)', 'error');
-        return;
-    }
-
+    const modal = document.getElementById('biometricSetupModal');
+    const checkSecure = document.getElementById('bioCheckSecure');
+    const checkWebAuthn = document.getElementById('bioCheckWebAuthn');
+    const checkPlatform = document.getElementById('bioCheckPlatform');
+    const checkDevice = document.getElementById('bioCheckDevice');
+    const instrText = document.getElementById('bioInstructionsText');
+    const testBtn = document.getElementById('bioTestBtn');
+    const enableBtn = document.getElementById('bioEnableBtn');
+    const pwdInput = document.getElementById('bioSetupPassword');
     const isEnabled = storage.getItem('bradicoin_biometric_enabled') === 'true';
 
-    if (isEnabled) {
-        if (window.confirm('🔐 Biometrics already ENABLED.\n\nDisable?')) {
-            storage.removeItem('bradicoin_biometric_id');
-            storage.removeItem('bradicoin_biometric_key');
-            storage.removeItem('bradicoin_biometric_master');
-            storage.removeItem('bradicoin_biometric_enabled');
-            updateBiometricUI();
-            refreshSettingsBiometricLabel();
-            showToast('🔓 Biometrics disabled', 'info');
+    pwdInput.value = '';
+    modal.style.display = 'flex';
+
+    const device = detectDeviceType();
+    checkDevice.textContent = device.label;
+    checkDevice.className = 'bio-check-ok';
+
+    const isSecure = window.isSecureContext || location.hostname === 'localhost';
+    checkSecure.textContent = isSecure ? '✅ OK' : '❌ Not HTTPS';
+    checkSecure.className = isSecure ? 'bio-check-ok' : 'bio-check-fail';
+
+    const hasWebAuthn = typeof window.PublicKeyCredential !== 'undefined';
+    checkWebAuthn.textContent = hasWebAuthn ? '✅ Supported' : '❌ Not supported';
+    checkWebAuthn.className = hasWebAuthn ? 'bio-check-ok' : 'bio-check-fail';
+
+    let hasPlatform = false;
+    if (hasWebAuthn && PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable) {
+        try {
+            hasPlatform = await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable();
+        } catch (e) {
+            console.warn('Platform authenticator check failed:', e);
         }
+    }
+    checkPlatform.textContent = hasPlatform ? '✅ Available' : '⚠️ Not detected';
+    checkPlatform.className = hasPlatform ? 'bio-check-ok' : 'bio-check-warn';
+
+    instrText.innerHTML = getBiometricInstructions(device.type);
+
+    if (isEnabled) {
+        document.getElementById('bioSetupTitle').innerHTML = '✅ Biometrics Enabled';
+        document.getElementById('bioSetupSub').textContent = 'Click Disable to remove biometric login';
+        enableBtn.innerHTML = '<i class="fas fa-trash"></i> Disable';
+        enableBtn.className = 'cyber-btn danger';
+        enableBtn.dataset.mode = 'disable';
+        testBtn.style.display = 'none';
+        document.getElementById('bioPasswordGroup').style.display = 'none';
+    } else {
+        document.getElementById('bioSetupTitle').innerHTML = '🔐 Enable Biometrics';
+        document.getElementById('bioSetupSub').textContent = 'Secure your wallet with fingerprint or face recognition';
+        enableBtn.innerHTML = '<i class="fas fa-fingerprint"></i> Enable';
+        enableBtn.className = 'cyber-btn success';
+        enableBtn.dataset.mode = 'enable';
+        testBtn.style.display = '';
+        document.getElementById('bioPasswordGroup').style.display = '';
+    }
+
+    const canProceed = isSecure && hasWebAuthn;
+    enableBtn.disabled = !canProceed && !isEnabled;
+    testBtn.disabled = !canProceed;
+}
+
+async function testBiometric() {
+    showToast('🧪 Testing biometrics...', 'info');
+
+    try {
+        if (!window.PublicKeyCredential) {
+            throw new Error('WebAuthn not supported');
+        }
+
+        const challenge = crypto.getRandomValues(new Uint8Array(32));
+        const credential = await navigator.credentials.create({
+            publicKey: {
+                challenge,
+                rp: { name: "BradiCoin Test", id: location.hostname || "localhost" },
+                user: {
+                    id: new TextEncoder().encode('test_' + Date.now()),
+                    name: 'biometric_test@bradicoin',
+                    displayName: 'BradiCoin Test'
+                },
+                pubKeyCredParams: [
+                    { type: "public-key", alg: -7 },
+                    { type: "public-key", alg: -257 }
+                ],
+                authenticatorSelection: {
+                    authenticatorAttachment: "platform",
+                    userVerification: "required",
+                    residentKey: "discouraged"
+                },
+                timeout: 60000,
+                attestation: "none"
+            }
+        });
+
+        if (credential) {
+            showToast('✅ Biometrics WORK! Now click Enable', 'success');
+            document.getElementById('bioCheckPlatform').textContent = '✅ Available';
+            document.getElementById('bioCheckPlatform').className = 'bio-check-ok';
+        }
+    } catch (err) {
+        console.error('Test biometric failed:', err);
+        let msg = '❌ Test failed: ';
+        if (err.name === 'NotAllowedError') {
+            msg += 'You cancelled or timeout. Try again.';
+        } else if (err.name === 'NotSupportedError') {
+            msg += 'Device has no biometric sensor configured.';
+        } else if (err.name === 'InvalidStateError') {
+            msg += 'Test credential already exists. Rebuild with Enable.';
+        } else {
+            msg += err.message;
+        }
+        showToast(msg, 'error');
+    }
+}
+
+async function enableBiometric() {
+    const btn = document.getElementById('bioEnableBtn');
+    const mode = btn.dataset.mode;
+
+    if (mode === 'disable') {
+        storage.removeItem('bradicoin_biometric_id');
+        storage.removeItem('bradicoin_biometric_key');
+        storage.removeItem('bradicoin_biometric_master');
+        storage.removeItem('bradicoin_biometric_enabled');
+        updateBiometricUI();
+        refreshSettingsBiometricLabel();
+        showToast('🔓 Biometrics disabled', 'info');
+        document.getElementById('biometricSetupModal').style.display = 'none';
         return;
     }
 
-    const pwd = prompt('Enter wallet password to enable biometrics:');
-    if (!pwd) return;
+    const pwd = document.getElementById('bioSetupPassword').value;
+    if (!pwd) {
+        showToast('🔑 Enter your wallet password', 'error');
+        document.getElementById('bioSetupPassword').focus();
+        return;
+    }
 
     const seedStr = await decryptSeed(wallet.encryptedSeed, pwd);
     if (!seedStr) {
@@ -6343,32 +7788,46 @@ async function setupBiometricFromSettings() {
         return;
     }
 
-    const success = await registerBiometric(
-        wallet.address || 'bradicoin_user',
-        currentUser?.username || 'BradiCoin User'
-    );
+    btn.disabled = true;
+    const originalHTML = btn.innerHTML;
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Registering...';
 
-    if (success) {
-        updateBiometricUI();
-        refreshSettingsBiometricLabel();
-        showToast('✅ Biometrics enabled!', 'success');
+    try {
+        const success = await registerBiometric(
+            wallet.address || 'bradicoin_user',
+            currentUser?.username || 'BradiCoin User'
+        );
+
+        if (success) {
+            updateBiometricUI();
+            refreshSettingsBiometricLabel();
+            document.getElementById('biometricSetupModal').style.display = 'none';
+            showToast('✅ Biometrics enabled! Try logging in next time.', 'success');
+        }
+    } catch (err) {
+        console.error('Enable biometric error:', err);
+        showToast('❌ ' + (err.message || 'Failed to enable biometrics'), 'error');
+    } finally {
+        btn.disabled = false;
+        btn.innerHTML = originalHTML;
     }
 }
 
-/* Update the Settings biometric button label */
+async function setupBiometricFromSettings() {
+    await openBiometricSetupModal();
+}
+
 function refreshSettingsBiometricLabel() {
-    const span = document.getElementById('settingsBiometric');
-    if (!span) return;
-    const isEnabled = storage.getItem('bradicoin_biometric_enabled') === 'true';
-    span.textContent = isEnabled ? '✅ Biometrics Enabled' : 'Enable Biometrics';
+    const el = document.getElementById('settingsBiometric');
+    if (!el) return;
+    const enabled = storage.getItem('bradicoin_biometric_enabled') === 'true';
+    el.innerText = enabled ? 'Disable Biometrics' : 'Enable Biometrics';
 }
 
 // ================================================================
 // ==================== EVENT LISTENERS ===========================
 // ================================================================
-
 document.addEventListener('DOMContentLoaded', async function() {
-    // ⏳ Espera o IndexedDB hidratar o cache em RAM ANTES de qualquer leitura
     await storage.ready();
 
     const hasWallet = loadWallet();
@@ -6379,19 +7838,49 @@ document.addEventListener('DOMContentLoaded', async function() {
     }
     updateLanguage();
     
-    if (hasWallet && wallet.encryptedSeed) {
-    showLoginScreen();
-    // ✅ Se biometria está configurada, mostra o botão
-    setupBiometric().catch(() => {});
-    } else {
-    document.getElementById('loginScreen').style.display = 'flex';
-    document.getElementById('mainDashboard').style.display = 'none';
-    document.getElementById('unlockGroup').style.display = 'none';
-    document.getElementById('importGroup').style.display = 'none';
-    const bc = document.getElementById('biometricContainer');
-    if (bc) bc.style.display = 'none';
-    }
+    // ============================================================
+    // ✅ CORREÇÃO CRÍTICA: se tem wallet E sessão ativa, entra DIRETO
+    // no dashboard (não pede senha de novo a cada F5/refresh)
+    // ============================================================
+    const sessionActive = storage.getItem('bradicoin_session_active') === 'true';
+    const sessionAddr = storage.getItem('bradicoin_session_address');
     
+    if (hasWallet && wallet.encryptedSeed && sessionActive && sessionAddr === wallet.address) {
+        // Sessão válida → vai direto pro dashboard
+        console.log('✅ Sessão ativa restaurada → dashboard');
+        isLocked = false;
+        hideLoginAndShowDashboard();
+        updateUI();
+        updateSecurityBadge();
+        updateTokensUI();
+        updateTipsUI();
+        updateNFTsUI();
+        
+        if (authToken) {
+            connectWebSocket();
+            hydrateStakeUI().catch(() => {});
+            syncBalance().catch(() => {});
+            syncHistory().catch(() => {});
+            syncTokens().catch(() => {});
+            loadAirdropInfo().catch(() => {});
+        }
+        
+        setupBiometric().catch(() => {});
+        
+    } else if (hasWallet && wallet.encryptedSeed) {
+        // Tem wallet mas não tem sessão (primeira vez ou fez logout) → login
+        showLoginScreen();
+        setupBiometric().catch(() => {});
+    } else {
+        // Sem wallet → tela de criação/import
+        document.getElementById('loginScreen').style.display = 'flex';
+        document.getElementById('mainDashboard').style.display = 'none';
+        document.getElementById('unlockGroup').style.display = 'none';
+        document.getElementById('importGroup').style.display = 'none';
+        const bc = document.getElementById('biometricContainer');
+        if (bc) bc.style.display = 'none';
+    }
+
     // ===== BIOMETRIC LOGIN =====
     document.getElementById('biometricLoginBtn').addEventListener('click', async function() {
   const isEnabled = storage.getItem('bradicoin_biometric_enabled') === 'true';
@@ -6447,6 +7936,7 @@ if (authToken) {
             await hydrateStakeUI();
             syncBalance().catch(() => {});
             syncHistory().catch(() => {});
+            syncTokens().catch(() => {});
             loadAirdropInfo().catch(() => {});
         } catch (err) {
             console.log('Token inválido, limpando...');
@@ -6521,26 +8011,72 @@ if (authToken) {
         const twoFACode = document.getElementById('unlock2FAInput').value;
         await unlockWallet(password, twoFACode);
     });
+
+document.addEventListener('keydown', function(e) {
+    if (e.key !== 'Enter') return;
+    const el = e.target;
+    if (!el || el.tagName !== 'INPUT') return;
+
+    const enterAction = {
+        'sendAmount':         'confirmSendBtn',
+        'sendTo':             'confirmSendBtn',
+        'sendPassword':       'confirmSendBtn',
+        'stakeAmount':        'stakeBtn',
+        'buyAmountBrd':       'buyModalOkBtn',
+        'buyFromWallet':      'buyModalOkBtn',
+        'tipAmount':          'confirmTipBtn',
+        'tipMessage':         'confirmTipBtn',
+        'tipPassword':        'confirmTipBtn',
+        'tokenName':          'createTokenSubmitBtn',
+        'tokenSymbol':        'createTokenSubmitBtn',
+        'tokenSupply':        'createTokenSubmitBtn',
+        'nftTitle':           'createNFTSubmitBtn',
+        'nftPrice':           'createNFTSubmitBtn',
+        'nftPassword':        'createNFTSubmitBtn',
+        'nftPaymentPassword': 'confirmNFTPaymentBtn',
+        'loanPassword':       'confirmLoanBtn',
+        'sendNFTRecipient':   'confirmSendNFTBtn',
+        'sendNFTPassword':    'confirmSendNFTBtn',
+        'verify2FACode':      'verify2FABtn',
+        'importSeedInput':    'confirmImportBtn',
+        'importPasswordInput':'confirmImportBtn',
+        'viewSeedPassword':   'revealSeedBtn',
+        'privateKeyPassword': 'revealPrivateKeyBtn',
+        'bioSetupPassword':   'bioEnableBtn',
+        'unlockPasswordInput':'unlockWalletBtn',
+        'walletPasswordInput':'confirmSeedBtn',
+    };
+
+    const btnId = enterAction[el.id];
+    if (btnId) {
+        e.preventDefault();
+        const btn = document.getElementById(btnId);
+        if (btn && !btn.disabled) btn.click();
+    }
+}, true);
     
-    document.getElementById('unlockPasswordInput').addEventListener('keypress', function(e) {
-        if (e.key === 'Enter') {
-            document.getElementById('unlockWalletBtn').click();
-        }
+// === LANGUAGE DROPDOWN ===
+document.getElementById('langTrigger')?.addEventListener('click', function(e) {
+    e.stopPropagation();
+    document.getElementById('langSelector').classList.toggle('open');
+});
+
+document.querySelectorAll('.lang-item').forEach(item => {
+    item.addEventListener('click', function() {
+        const lang = this.dataset.lang;
+        setLanguage(lang);
+        document.querySelectorAll('.lang-item').forEach(i => i.classList.remove('active'));
+        this.classList.add('active');
+        const code = this.querySelector('.lang-code')?.innerText || lang.toUpperCase();
+        document.getElementById('langCurrentLabel').innerText = code;
+        document.getElementById('langSelector').classList.remove('open');
     });
-    
-    document.getElementById('walletPasswordInput').addEventListener('keypress', function(e) {
-        if (e.key === 'Enter') {
-            document.getElementById('confirmSeedBtn').click();
-        }
-    });
-    
-    document.querySelectorAll('.lang-btn').forEach(btn => {
-        btn.addEventListener('click', function() {
-            const lang = this.dataset.lang;
-            setLanguage(lang);
-        });
-    });
-    
+});
+
+document.addEventListener('click', function(e) {
+    const sel = document.getElementById('langSelector');
+    if (sel && !sel.contains(e.target)) sel.classList.remove('open');
+});
     document.querySelectorAll('.modal-overlay').forEach(modal => {
         modal.addEventListener('click', function(e) {
             if (e.target === this) {
@@ -6575,7 +8111,338 @@ if (authToken) {
             document.getElementById('confirmDialog').style.display = 'none';
         };
     });
-    
+
+        const buyBradicoinBtn = document.getElementById('buyBradicoinBtn');
+        if (buyBradicoinBtn) {
+            buyBradicoinBtn.addEventListener('click', showBuyBradicoinModal);
+        }
+
+// ===== Listeners do modal Buy =====
+document.getElementById('buyModalCancelBtn').addEventListener('click', function() {
+    document.getElementById('buyBradicoinModal').style.display = 'none';
+});
+
+document.getElementById('buyCurrencySelect').addEventListener('change', function() {
+    // Se tiver resumo visível, atualiza
+    const summary = document.getElementById('buySummary');
+    if (summary.style.display === 'block') {
+        const sumCurrency = document.getElementById('sumCurrency');
+        sumCurrency.innerText = this.value;
+    }
+});
+
+document.getElementById('buyFromWallet').addEventListener('blur', function() {
+    const [currency, network] = document.getElementById('buyCurrencySelect').value.split('|');
+    const addr = this.value.trim();
+    if (!addr) return; // vazio: sem aviso
+    let valid = false;
+    if (network === 'bsc' || network === 'ethereum') {
+        valid = /^0x[a-fA-F0-9]{40}$/.test(addr);
+    } else if (network === 'bitcoin') {
+        valid = /^(bc1|[13])[a-zA-HJ-NP-Z0-9]{25,62}$/.test(addr);
+    } else if (network === 'solana') {
+        valid = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(addr);
+    }
+    if (!valid) {
+        showToast('⚠️ Endereço não parece válido para ' + currency, 'warning');
+    }
+});
+
+// ================================================================
+// ============ BUY — CRIAR PEDIDO NO BACKEND =====================
+// ================================================================
+
+let paymentPollInterval = null;   // timer do polling do status
+let paymentExpiryTimer = null;    // timer da contagem regressiva
+let currentPaymentOrder = null;   // { orderId, expiresAt, ... }
+
+document.getElementById('buyModalOkBtn').addEventListener('click', async function() {
+    const selectValue = document.getElementById('buyCurrencySelect').value;
+    const fromWallet = document.getElementById('buyFromWallet').value.trim();
+    const toWallet = document.getElementById('buyToWallet').value.trim();
+    const amountBrd = parseFloat(document.getElementById('buyAmountBrd').value);
+
+    // Parseia "BNB|bsc" → { currency: 'BNB', network: 'bsc' }
+    const [currency, paymentNetwork] = selectValue.split('|');
+
+    // ===== 2. VALIDAÇÕES =====
+    if (!fromWallet || fromWallet.length < 20) {
+        showToast('📤 Enter a valid sender wallet address', 'error');
+        document.getElementById('buyFromWallet').focus();
+        return;
+    }
+    if (!toWallet || toWallet.length < 20) {
+        showToast('📥 BradiCoin wallet is missing', 'error');
+        return;
+    }
+    if (!amountBrd || amountBrd <= 0) {
+        showToast('💎 Enter a valid BRD amount', 'error');
+        document.getElementById('buyAmountBrd').focus();
+        return;
+    }
+    if (!authToken) {
+        showToast('🔒 Please login first', 'warning');
+        return;
+    }
+
+    // ===== 3. BLOQUEIA BOTÃO =====
+    const btn = this;
+    const originalHTML = btn.innerHTML;
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Creating order...';
+
+    try {
+        // ===== 4. CHAMA O BACKEND =====
+        const res = await apiCall('/buy/create', {
+            method: 'POST',
+            body: {
+                currency,
+                paymentNetwork,
+                amountBr: amountBrd.toString(),
+                toWallet,
+                fromWallet
+            }
+        });
+
+        if (!res?.success || !res?.data) {
+            throw new Error(res?.error || 'Failed to create order');
+        }
+
+        // ===== 5. GUARDA PEDIDO ATUAL =====
+        currentPaymentOrder = res.data;
+
+        // ===== 6. FECHA MODAL DE COMPRA, ABRE MODAL DE PAGAMENTO =====
+        document.getElementById('buyBradicoinModal').style.display = 'none';
+        openPaymentModal(res.data);
+
+        showToast(`✅ Order created! Send ${res.data.instructions.sendExactly}`, 'success');
+
+        } catch (err) {
+        console.error('[buy/create] erro:', err);
+        if (err.status === 429) {
+            showToast('⏱️ Muitas tentativas. Aguarde 1 minuto.', 'warning');
+        } else if (err.status === 401) {
+            showToast('🔒 Sessão expirada. Faça login novamente.', 'error');
+        } else if (err.status === 400) {
+            showToast('❌ ' + (err.data?.error || 'Dados inválidos'), 'error');
+        } else if (err.code === 'TIMEOUT') {
+            showToast('⏱️ Servidor demorou. Tente novamente.', 'warning');
+        } else {
+            showToast('❌ ' + (err.message || 'Failed to create order'), 'error');
+        }
+    } finally {
+        btn.disabled = false;
+        btn.innerHTML = originalHTML;
+    }
+});
+
+// ================================================================
+// ============ MODAL DE PAGAMENTO — ABRIR, POLLING, TIMER ========
+// ================================================================
+
+function openPaymentModal(order) {
+    // ===== 1. POPULA DADOS =====
+    document.getElementById('paymentAmountDisplay').innerText =
+        order.instructions?.sendExactly
+        ?? order.expectedPaymentAmount
+        ?? '—';
+
+    document.getElementById('paymentAddressDisplay').innerText =
+        order.depositAddress;
+
+    // Aviso de rede
+    const networkLabel = order.paymentNetwork === 'bsc' ? 'BSC (BEP-20)' : 
+                         order.paymentNetwork === 'ethereum' ? 'Ethereum (ERC-20)' :
+                         order.paymentNetwork;
+    document.getElementById('paymentNetworkWarning').innerHTML =
+        `⚠️ Send <strong>ONLY ${order.currency} on ${networkLabel}</strong>. Wrong network = total loss.`;
+
+    // Status inicial
+    document.getElementById('paymentStatusText').innerText =
+        '⏱️ Waiting for payment...';
+
+    // ===== 2. QR CODE =====
+    const qrContainer = document.getElementById('paymentQrContainer');
+    qrContainer.innerHTML = '';
+    if (typeof QRCode !== 'undefined') {
+        try {
+            new QRCode(qrContainer, {
+                text: order.depositAddress,
+                width: 180,
+                height: 180,
+                colorDark: '#000000',
+                colorLight: '#ffffff',
+                correctLevel: QRCode.CorrectLevel.M
+            });
+        } catch (e) {
+            console.warn('QR code error:', e);
+            qrContainer.innerHTML =
+                '<span style="color:#666;font-size:0.5rem;">QR unavailable</span>';
+        }
+    }
+
+    // ===== 3. TIMER DE EXPIRAÇÃO =====
+    clearInterval(paymentExpiryTimer);
+    const expiresAt = order.expiresAt
+        ? new Date(order.expiresAt).getTime()
+        : Date.now() + 15 * 60 * 1000; // 15 min default
+
+    function updateTimer() {
+        const now = Date.now();
+        const remaining = Math.max(0, expiresAt - now);
+        const mins = Math.floor(remaining / 60000);
+        const secs = Math.floor((remaining % 60000) / 1000);
+        document.getElementById('paymentTimer').innerText =
+            `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+
+        if (remaining <= 0) {
+            clearInterval(paymentExpiryTimer);
+            document.getElementById('paymentStatusText').innerText =
+                '❌ Order expired';
+            stopPaymentPolling();
+        }
+    }
+    updateTimer();
+    paymentExpiryTimer = setInterval(updateTimer, 1000);
+
+    // ===== 4. POLLING DE STATUS =====
+    clearInterval(paymentPollInterval);
+    paymentPollInterval = setInterval(async () => {
+        try {
+            const res = await apiCall(`/buy/${order.orderId}`);
+            if (!res?.success || !res?.data) return;
+
+            const status = res.data?.status;
+            if (!status) {
+                console.warn('[payment polling] status ausente na resposta');
+                return;
+            }
+            const statusEl = document.getElementById('paymentStatusText');
+
+            switch (status) {
+                case 'pending':
+                    statusEl.innerText = '⏱️ Waiting for payment...';
+                    break;
+                case 'detected':
+                    statusEl.innerHTML =
+                        `🟡 <span style="color:#ffd700;">Payment detected!</span><br>` +
+                        `<span style="font-size:0.45rem;">Waiting for confirmations ` +
+                        `(${res.data.paymentConfirmations || 0} conf)</span>`;
+                    break;
+                case 'paid':
+                    statusEl.innerHTML =
+                        '🟢 <span style="color:#00ff88;">Payment confirmed!</span><br>' +
+                        '<span style="font-size:0.45rem;">Crediting BRD...</span>';
+                    break;
+                case 'credited':
+                    statusEl.innerHTML =
+                        '✅ <span style="color:#00ff88;font-weight:700;">' +
+                        'BRD credited to your wallet!</span>';
+                    clearInterval(paymentPollInterval);
+                    clearInterval(paymentExpiryTimer);
+                    // Atualiza saldo local
+                    if (authToken) syncBalance().catch(() => {});
+                    showToast(`🎉 Payment complete! ${order.amountBr} BRD credited`, 'success');
+                    // Fecha modal após 3s
+                    setTimeout(() => {
+                        document.getElementById('paymentModal').style.display = 'none';
+                        currentPaymentOrder = null;
+                    }, 3000);
+                    break;
+                case 'expired':
+                    statusEl.innerText = '❌ Order expired';
+                    clearInterval(paymentPollInterval);
+                    clearInterval(paymentExpiryTimer);
+                    break;
+                case 'failed':
+                    statusEl.innerText = '❌ Payment failed';
+                    clearInterval(paymentPollInterval);
+                    clearInterval(paymentExpiryTimer);
+                    break;
+            }
+        } catch (err) {
+            console.warn('[payment polling] erro:', err.message);
+        }
+    }, 5000); // a cada 5s
+
+    // ===== 5. ABRE MODAL =====
+    document.getElementById('paymentModal').style.display = 'flex';
+}
+
+function stopPaymentPolling() {
+    if (paymentPollInterval) {
+        clearInterval(paymentPollInterval);
+        paymentPollInterval = null;
+    }
+    if (paymentExpiryTimer) {
+        clearInterval(paymentExpiryTimer);
+        paymentExpiryTimer = null;
+    }
+}
+
+// ===== BOTÕES DO MODAL DE PAGAMENTO =====
+
+// Copiar endereço
+document.getElementById('paymentCopyAddressBtn').addEventListener('click', function() {
+    const addr = document.getElementById('paymentAddressDisplay').innerText;
+    if (!addr || addr === '---') return;
+    const fallback = () => {
+        const ta = document.createElement('textarea');
+        ta.value = addr;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); showToast('📋 Address copied!', 'success'); }
+        catch (_) { showToast('❌ Copy failed — copie manualmente', 'error'); }
+        ta.remove();
+    };
+    if (navigator.clipboard?.writeText) {
+        navigator.clipboard.writeText(addr)
+            .then(() => showToast('📋 Address copied!', 'success'))
+            .catch(fallback);
+    } else {
+        fallback();
+    }
+});
+
+// Fechar / cancelar
+document.getElementById('paymentCloseBtn').addEventListener('click', function() {
+    const statusText = document.getElementById('paymentStatusText').innerText;
+    // Não deixa fechar quando pagamento já foi detectado
+    if (/detected|confirmed|credited/i.test(statusText)) {
+        showToast('⏳ Aguarde a confirmação final — não feche agora!', 'warning');
+        return;
+    }
+    const confirmed = window.confirm(
+        'Pedido continuará válido até expirar. Deseja fechar o modal?'
+    );
+    if (!confirmed) return;
+    stopPaymentPolling();
+    document.getElementById('paymentModal').style.display = 'none';
+    currentPaymentOrder = null;
+});
+
+// Garante que ao fechar o modal-overlay (clicando fora), o polling para
+document.getElementById('paymentModal').addEventListener('click', function(e) {
+    if (e.target === this) {
+        const confirmed = window.confirm(
+            'Pedido continuará válido até expirar. Deseja fechar?'
+        );
+        if (!confirmed) return;
+        stopPaymentPolling();
+        this.style.display = 'none';
+        currentPaymentOrder = null;
+    }
+});
+
+// ===== BIOMETRIC SETUP MODAL =====
+document.getElementById('bioTestBtn')?.addEventListener('click', testBiometric);
+document.getElementById('bioEnableBtn')?.addEventListener('click', enableBiometric);
+document.getElementById('bioCancelBtn')?.addEventListener('click', function() {
+    document.getElementById('biometricSetupModal').style.display = 'none';
+});
+
     document.getElementById('lockWalletBtn').addEventListener('click', lockWalletNow);
     
     document.getElementById('settingsBtn').addEventListener('click', function() {
@@ -6780,8 +8647,12 @@ document.getElementById('confirmSendBtn').addEventListener('click', async functi
     const amount = parseFloat(document.getElementById('sendAmount').value);
     const password = document.getElementById('sendPassword').value;
     
-    // Validações
+        // Validações
     if (!to) { showToast("Digite o endereço de destino", "error"); return; }
+    if (!/^Br[0-9a-fA-F]{38}$/.test(to)) {
+        showToast('❌ Endereço inválido (formato: Br + 38 hex)', 'error');
+        return;
+    }
     if (!amount || amount <= 0) { showToast("Digite um valor válido", "error"); return; }
     if (!password) { showToast("Digite sua senha", "error"); return; }
     
@@ -6802,7 +8673,8 @@ document.getElementById('confirmSendBtn').addEventListener('click', async functi
     try {
         showToast('⏳ Assinando e enviando transação...', 'info');
         
-        const result = await submitTransaction(to, amount, '0.15', password);
+        const fee = window.__bradicoinSendFee || '0.15';
+        const result = await submitTransaction(to, amount, fee, password);
         
         showToast(`✅ Transação enviada com sucesso!`, 'success');
         
@@ -6826,98 +8698,32 @@ document.getElementById('confirmSendBtn').addEventListener('click', async functi
     }
 });
     
-    document.getElementById('checkChainBalanceBtn').addEventListener('click', function() {
-        if (wallet.address) {
-            showToast(`💰 ${translations[currentLang]?.balance || 'Balance'}: ${wallet.balance.toFixed(8)} BRD`, "success");
-        } else {
-            showToast(translations[currentLang]?.noWalletLoaded || "No wallet loaded", "error");
+         document.getElementById('checkChainBalanceBtn').addEventListener('click', async function() {
+             if (!wallet.address) {
+                 showToast(translations[currentLang]?.noWalletLoaded || "No wallet loaded", "error");
+                 return;
+             }
+        const btn = this;
+        const originalHTML = btn.innerHTML;
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+        try {
+            await syncBalance();
+            showToast(`💰 ${wallet.balance.toFixed(8)} BRD (sincronizado)`, "success");
+        } catch (e) {
+            showToast('❌ ' + e.message, "error");
+        } finally {
+            btn.disabled = false;
+            btn.innerHTML = originalHTML;
         }
     });
     
-document.getElementById('claimAirdropBtn').addEventListener('click', async function() {
-    // ===== 1. VALIDAÇÕES =====
-    if (!authToken) {
-        showToast('🔒 Faça login para resgatar o airdrop', 'warning');
-        return;
-    }
-    if (!wallet.address) {
-        showToast('👛 Crie ou importe uma carteira primeiro', 'error');
-        return;
-    }
-
-    // ===== 2. BLOQUEIA BOTÃO (evita duplo clique) =====
-    const btn = this;
-    const originalHTML = btn.innerHTML;
-    btn.disabled = true;
-    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Resgatando...';
-
-    try {
-        // ===== 3. CHAMA A API REAL =====
-        const res = await apiCall('/airdrop/claim', {
-            method: 'POST',
-            body: {
-                address: wallet.address
-            }
-        });
-
-        // ===== 4. VALIDA RESPOSTA =====
-        if (!res || !res.success) {
-            throw new Error(res?.error || 'Resposta inválida do servidor');
-        }
-
-        const amount = parseFloat(res.data?.amount ?? res.data?.value ?? 0);
-        const txHash = res.data?.txHash || res.data?.transactionHash || null;
-        const newBalance = res.data?.newBalance;
-
-        // ===== 5. ATUALIZA ESTADO LOCAL =====
-        if (newBalance !== undefined) {
-            wallet.balance = parseFloat(newBalance);
-        }
-        wallet.stats.airdropsClaimed = (wallet.stats.airdropsClaimed || 0) + 1;
-        wallet.transactions.unshift({
-            id: Date.now(),
-            type: 'airdrop',
-            amount: amount,
-            txHash: txHash,
-            time: new Date().toISOString()
-        });
-
-        saveWallet();
-        updateUI();
-        updateAnalytics();
-
-        // ===== 6. NOTIFICAÇÕES =====
-        addNotification(`🎁 Airdrop de ${amount.toFixed(2)} BRD creditado!`, 'success');
-        sendPushNotification('Airdrop Resgatado!', `Você recebeu ${amount.toFixed(2)} BRD`);
-        showToast(`🎁 +${amount.toFixed(2)} BRD creditado${txHash ? ' | TX: ' + txHash.substring(0, 10) + '...' : ''}`, 'success');
-
-        // ===== 7. SINCRONIZA COM A BLOCKCHAIN =====
-        syncBalance().catch(() => {});
-        syncHistory().catch(() => {});
-
-    } catch (err) {
-        console.error('❌ Airdrop error:', err);
-
-        // ===== 8. TRATA ERROS REAIS =====
-        const msg = (err.message || '').toLowerCase();
-        if (msg.includes('já') || msg.includes('already') || msg.includes('claimed')) {
-            showToast('✅ Você já resgatou o airdrop', 'info');
-        } else if (msg.includes('401') || msg.includes('unauthorized')) {
-            showToast('🔒 Sessão expirada. Faça login novamente.', 'error');
-        } else if (msg.includes('not found') || msg.includes('404')) {
-            showToast('⚠️ Rota de airdrop não encontrada na API', 'error');
-        } else if (msg.includes('network') || msg.includes('failed to fetch')) {
-            showToast('🌐 Sem conexão com a API. Tente novamente.', 'error');
-        } else {
-            showToast('❌ ' + err.message, 'error');
-        }
-    } finally {
-        // ===== 9. REABILITA BOTÃO SEMPRE =====
-        btn.disabled = false;
-        btn.innerHTML = originalHTML;
-    }
+document.getElementById('claimAirdropBtn').addEventListener('click', function() {
+    // ===== Airdrop desativado — coming soon =====
+    showToast('🎁 Airdrop — coming soon', 'info');
+    return;
 });
-    
+
     document.getElementById('createTokenBtn').addEventListener('click', openCreateTokenModal);
     document.getElementById('cancelCreateTokenBtn').addEventListener('click', function() {
         document.getElementById('createTokenModal').style.display = 'none';
@@ -7318,6 +9124,7 @@ document.getElementById('claimAirdropBtn').addEventListener('click', async funct
             if (decoyModeActive) {
                 // ✅ BLOCO 6: guarda saldo real antes de esconder
                 realBalanceBackup = wallet.balance;
+                storage.setItem('bradicoin_real_balance', String(realBalanceBackup));
                 if (badge) badge.innerText = "Decoy Balance";
                 if (balanceEl) balanceEl.innerText = "0.00000000";
                 if (usdEl) usdEl.innerText = "$0.00 USD";
@@ -7545,6 +9352,159 @@ setInterval(async () => {
 }, 30000);
 
 console.log("✅ All systems ready!");
+
+// ================================================================
+// ============ PWA — SERVICE WORKER + INSTALL PROMPT ============
+// ================================================================
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js')
+      .then((reg) => {
+        console.log('✅ Service Worker registrado:', reg.scope);
+
+        // Detecta nova versão disponível
+        reg.addEventListener('updatefound', () => {
+          const newWorker = reg.installing;
+          newWorker?.addEventListener('statechange', () => {
+            if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+              showToast('🔄 Nova versão disponível! Recarregando...', 'info');
+              setTimeout(() => window.location.reload(), 1500);
+            }
+          });
+        });
+      })
+      .catch((err) => console.warn('❌ Service Worker falhou:', err));
+  });
+}
+
+let deferredInstallPrompt = null;
+
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredInstallPrompt = e;
+  console.log('📱 App pode ser instalado');
+
+  if (!document.getElementById('pwaInstallBtn')) {
+    const btn = document.createElement('button');
+    btn.id = 'pwaInstallBtn';
+    btn.innerHTML = '<i class="fas fa-download"></i> Install App';
+    btn.style.cssText = `
+      position: fixed;
+      bottom: calc(70px + env(safe-area-inset-bottom, 0px));
+      right: 15px;
+      z-index: 9999;
+      padding: 0.7rem 1.2rem;
+      background: linear-gradient(135deg, #a855f7, #00f2ff);
+      color: #0a0f1e;
+      border: none;
+      border-radius: 2rem;
+      font-family: 'Orbitron', monospace;
+      font-weight: 700;
+      font-size: 0.75rem;
+      cursor: pointer;
+      box-shadow: 0 0 25px rgba(168, 85, 247, 0.5);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.3s ease;
+      animation: pulseInstall 2s infinite;
+    `;
+    document.body.appendChild(btn);
+
+    const style = document.createElement('style');
+    style.textContent = `
+      @keyframes pulseInstall {
+        0%, 100% { box-shadow: 0 0 25px rgba(168, 85, 247, 0.5); }
+        50% { box-shadow: 0 0 40px rgba(0, 242, 255, 0.7); }
+      }
+      #pwaInstallBtn:hover { transform: scale(1.05); }
+    `;
+    document.head.appendChild(style);
+
+    btn.addEventListener('click', async () => {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      const { outcome } = await deferredInstallPrompt.userChoice;
+      console.log('Instalação:', outcome);
+      if (outcome === 'accepted') {
+        showToast('🎉 App instalado! Procure o ícone na tela inicial.', 'success');
+      }
+      deferredInstallPrompt = null;
+      btn.remove();
+    });
+  }
+});
+
+window.addEventListener('appinstalled', () => {
+  console.log('✅ App instalado com sucesso');
+  showToast('🎉 BradiCoin instalado! Abra pelo ícone na tela inicial.', 'success');
+  document.getElementById('pwaInstallBtn')?.remove();
+});
+
+if (window.matchMedia('(display-mode: standalone)').matches) {
+  console.log('📱 Rodando como app instalado');
+  document.getElementById('pwaInstallBtn')?.remove();
+}
+
+// ================================================================
+// ===== OCULTAR / MOSTRAR SALDO ==================================
+// ================================================================
+let balanceHidden = storage.getItem('bradicoin_balance_hidden') === '1';
+
+function applyBalanceVisibility() {
+    const balanceEl = document.getElementById('balance');
+    const usdEl = document.getElementById('usdBalance');
+    const btn = document.getElementById('toggleBalanceBtn');
+    const icon = document.getElementById('toggleBalanceIcon');
+    if (!balanceEl || !usdEl) return;
+
+    if (balanceHidden) {
+        balanceEl.textContent = '••••••••';
+        usdEl.textContent = '••••••';
+        balanceEl.classList.add('balance-hidden');
+        usdEl.classList.add('balance-hidden');
+        if (icon) icon.className = 'fas fa-eye-slash';
+        if (btn) {
+            btn.title = 'Show balance';
+            btn.setAttribute('aria-label', 'Show balance');
+            btn.setAttribute('aria-pressed', 'true');
+        }
+    } else {
+        balanceEl.classList.remove('balance-hidden');
+        usdEl.classList.remove('balance-hidden');
+        if (icon) icon.className = 'fas fa-eye';
+        if (btn) {
+            btn.title = 'Hide balance';
+            btn.setAttribute('aria-label', 'Hide balance');
+            btn.setAttribute('aria-pressed', 'false');
+        }
+
+        // Restaura valores reais (respeita modo decoy)
+        if (typeof decoyModeActive !== 'undefined' && decoyModeActive) {
+            balanceEl.textContent = '0.00000000';
+            usdEl.textContent = '$0.00 USD';
+        } else {
+            balanceEl.textContent = ((wallet && wallet.balance) || 0).toFixed(8);
+            usdEl.textContent = `$${(((wallet && wallet.balance) || 0) * 10).toFixed(2)} USD`;
+        }
+    }
+}
+
+function toggleBalanceVisibility() {
+    balanceHidden = !balanceHidden;
+    storage.setItem('bradicoin_balance_hidden', balanceHidden ? '1' : '0');
+    applyBalanceVisibility();
+    showToast(balanceHidden ? '👁️ Saldo oculto' : '👁️ Saldo visível', 'info');
+}
+
+// Conecta o clique do botão assim que o DOM carregar
+document.addEventListener('DOMContentLoaded', () => {
+    const btn = document.getElementById('toggleBalanceBtn');
+    if (btn) btn.addEventListener('click', toggleBalanceVisibility);
+    applyBalanceVisibility();
+});
+
 </script>
 </body>
 </html>
