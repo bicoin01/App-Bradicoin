@@ -1439,7 +1439,8 @@ body.rtl .lang-menu { right: auto; left: 0; transform-origin: top left; }
 .cyber-btn.marketplace-neon i {
   color: #00f2ff;
   filter: drop-shadow(0 0 6px rgba(0, 242, 255, 0.8));
-  transition: color 0.2s ease
+  transition: color 0.2s ease;
+}
 
 /* ===== Modal de categorias / marcas ===== */
 .mp-header-icon { font-size: 3rem; color: #a855f7; text-shadow: 0 0 20px rgba(168,85,247,.8), 0 0 40px rgba(0,242,255,.3); }
@@ -1451,7 +1452,373 @@ body.rtl .lang-menu { right: auto; left: 0; transform-origin: top left; }
 .mp-partner-name { font-size: .7rem; font-weight: 700; color: #00f2ff; }
 .mp-partner-desc { font-size: .5rem; opacity: .7; margin: .2rem 0 .5rem; }
 .mp-partners-empty { grid-column: 1 / -1; text-align: center; padding: 1.5rem .5rem; font-size: .65rem; color: #a855f7; opacity: .85; }
-  
+
+/* ===================== TERMS OF USE MODAL ===================== */
+#termsModal.modal-overlay {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0,0,0,0.95);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  z-index: 3600;
+  justify-content: center;
+  align-items: center;
+  padding: 1rem;
+  box-sizing: border-box;
+}
+
+#termsModal.modal-overlay[style*="display: flex"],
+#termsModal.modal-overlay[style*="display:flex"] {
+  display: flex;
+}
+
+.terms-modal-content {
+  background: #0a0f1e;
+  border: 2px solid #a855f7;
+  border-radius: 2rem;
+  padding: 1.5rem 1.2rem 1.2rem;
+  width: 100%;
+  max-width: 720px;
+  height: auto;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  animation: modalFade 0.35s ease;
+  box-shadow: 0 0 50px rgba(168, 85, 247, 0.35), 0 0 100px rgba(0, 242, 255, 0.1);
+  position: relative;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.terms-modal-content::before {
+  content: '';
+  position: absolute;
+  top: -2px; left: -2px; right: -2px; bottom: -2px;
+  background: linear-gradient(45deg, #a855f7, #00f2ff, #a855f7, #00f2ff);
+  background-size: 400% 400%;
+  border-radius: 2rem;
+  z-index: -1;
+  animation: neonBorder 5s ease infinite;
+}
+
+.terms-header {
+  text-align: center;
+  flex-shrink: 0;
+  padding-bottom: 0.6rem;
+  border-bottom: 1px solid rgba(168, 85, 247, 0.3);
+}
+
+.terms-header i.terms-icon {
+  font-size: 2.2rem;
+  color: #00f2ff;
+  text-shadow: 0 0 20px #00f2ff, 0 0 40px rgba(168, 85, 247, 0.6);
+  animation: neonGlow 2.5s ease-in-out infinite;
+}
+
+.terms-header h2 {
+  font-size: 1rem;
+  font-weight: 800;
+  letter-spacing: 2px;
+  margin: 0.3rem 0 0.1rem;
+  background: linear-gradient(135deg, #00f2ff, #a855f7, #00f2ff);
+  background-size: 200% 200%;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: textGlow 3s ease infinite;
+}
+
+.terms-header .terms-version {
+  font-size: 0.5rem;
+  letter-spacing: 2px;
+  color: #a855f7;
+  opacity: 0.8;
+  text-transform: uppercase;
+}
+
+.terms-header .terms-subtitle {
+  font-size: 0.45rem;
+  color: #e0e5ff;
+  opacity: 0.6;
+  margin-top: 0.15rem;
+  letter-spacing: 0.5px;
+}
+
+/* ⬇️ AQUI está a correção principal — o corpo com scroll limitado */
+.terms-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: 55vh;
+  overflow-y: auto;
+  overflow-x: hidden;
+  margin: 0.6rem 0;
+  padding: 0.7rem 0.9rem;
+  background: #010518;
+  border-radius: 0.8rem;
+  border: 1px solid rgba(168, 85, 247, 0.25);
+  text-align: left;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+}
+
+.terms-body::-webkit-scrollbar { width: 5px; }
+.terms-body::-webkit-scrollbar-track { background: #0a0f1e; border-radius: 3px; }
+.terms-body::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #a855f7, #00f2ff);
+  border-radius: 3px;
+}
+
+.terms-body h3 {
+  font-size: 0.7rem;
+  font-weight: 800;
+  color: #00f2ff;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  margin: 0.8rem 0 0.3rem;
+  text-shadow: 0 0 12px rgba(0, 242, 255, 0.5);
+  border-left: 3px solid #a855f7;
+  padding-left: 0.5rem;
+}
+
+.terms-body h3:first-child { margin-top: 0; }
+
+.terms-body h4 {
+  font-size: 0.58rem;
+  font-weight: 700;
+  color: #a855f7;
+  letter-spacing: 0.5px;
+  margin: 0.5rem 0 0.2rem;
+}
+
+.terms-body p {
+  font-size: 0.55rem;
+  line-height: 1.6;
+  color: #c8cfe8;
+  margin: 0.2rem 0;
+  letter-spacing: 0.2px;
+}
+
+.terms-body ul,
+.terms-body ol {
+  margin: 0.2rem 0 0.2rem 1.1rem;
+  padding: 0;
+}
+
+.terms-body li {
+  font-size: 0.55rem;
+  line-height: 1.55;
+  color: #c8cfe8;
+  margin: 0.12rem 0;
+  letter-spacing: 0.2px;
+}
+
+.terms-body li strong,
+.terms-body p strong {
+  color: #00f2ff;
+  font-weight: 700;
+}
+
+.terms-body .terms-highlight {
+  background: rgba(0, 242, 255, 0.06);
+  border-left: 3px solid #00f2ff;
+  padding: 0.4rem 0.6rem;
+  border-radius: 0.4rem;
+  margin: 0.4rem 0;
+  font-size: 0.55rem;
+  color: #e0e5ff;
+}
+
+.terms-body .terms-warning {
+  background: rgba(255, 0, 85, 0.08);
+  border-left: 3px solid #ff0055;
+  padding: 0.4rem 0.6rem;
+  border-radius: 0.4rem;
+  margin: 0.4rem 0;
+  font-size: 0.55rem;
+  color: #ff8899;
+}
+
+.terms-footer-brand {
+  text-align: center;
+  margin-top: 0.8rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid rgba(168, 85, 247, 0.3);
+}
+
+.terms-footer-brand .brand-line1 {
+  font-size: 0.6rem;
+  font-weight: 800;
+  letter-spacing: 3px;
+  color: #a855f7;
+  text-shadow: 0 0 12px rgba(168, 85, 247, 0.6);
+}
+
+.terms-footer-brand .brand-line2 {
+  font-size: 0.48rem;
+  letter-spacing: 2px;
+  color: #00f2ff;
+  opacity: 0.8;
+  margin-top: 0.12rem;
+  font-style: italic;
+}
+
+/* ⬇️ Área de aceite — sempre visível no rodapé */
+.terms-accept-area {
+  flex-shrink: 0;
+  margin-top: 0.4rem;
+  background: #0a0f1e;
+  padding-top: 0.3rem;
+}
+
+.terms-checkbox-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  background: rgba(0, 242, 255, 0.04);
+  border: 1px solid rgba(0, 242, 255, 0.3);
+  border-radius: 0.7rem;
+  padding: 0.5rem 0.6rem;
+  margin-bottom: 0.4rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-align: left;
+}
+
+.terms-checkbox-row:hover {
+  background: rgba(0, 242, 255, 0.08);
+  border-color: #00f2ff;
+}
+
+.terms-checkbox-row.checked {
+  background: rgba(0, 255, 136, 0.08);
+  border-color: #00ff88;
+  box-shadow: 0 0 15px rgba(0, 255, 136, 0.2);
+}
+
+.terms-checkbox-row input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  min-width: 18px;
+  accent-color: #00ff88;
+  cursor: pointer;
+  margin-top: 0.1rem;
+}
+
+.terms-checkbox-row label {
+  font-size: 0.52rem;
+  line-height: 1.5;
+  color: #e0e5ff;
+  cursor: pointer;
+  letter-spacing: 0.2px;
+}
+
+.terms-checkbox-row.checked label {
+  color: #00ff88;
+}
+
+.terms-actions {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.terms-actions .cyber-btn {
+  flex: 1;
+  min-height: 44px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  font-size: 0.65rem;
+}
+
+.terms-actions .cyber-btn.accept {
+  background: linear-gradient(95deg, #00ff88, #00f2ff);
+  border: none;
+  color: #0a0f1e;
+  font-weight: 800;
+}
+
+.terms-actions .cyber-btn.accept:hover:not(:disabled) {
+  background: linear-gradient(95deg, #00ffaa, #00ffff);
+  box-shadow: 0 0 28px rgba(0, 255, 136, 0.6);
+  transform: translateY(-1px);
+}
+
+.terms-actions .cyber-btn.accept:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+  background: linear-gradient(95deg, #444, #555);
+  color: #999;
+  pointer-events: none;
+}
+
+.terms-actions .cyber-btn.decline {
+  border-color: #ff0055;
+  color: #ff0055;
+  flex: 0.7;
+}
+
+.terms-actions .cyber-btn.decline:hover {
+  background: #ff0055;
+  color: #0a0f1e;
+}
+
+.terms-scroll-hint {
+  text-align: center;
+  font-size: 0.42rem;
+  color: #a855f7;
+  opacity: 0.7;
+  letter-spacing: 1px;
+  margin-bottom: 0.2rem;
+  animation: pulseHint 2s ease-in-out infinite;
+  flex-shrink: 0;
+}
+
+@keyframes pulseHint {
+  0%, 100% { opacity: 0.4; }
+  50% { opacity: 0.9; }
+}
+
+#termsModal .terms-modal-content::before,
+#termsModal .terms-icon,
+#termsModal .terms-header h2 {
+  animation-duration: 6s !important; /* desacelera em vez de rodar rápido */
+}
+
+@media (max-width: 768px) {
+  #termsModal .terms-modal-content::before { animation: none !important; }
+  #termsModal .terms-icon { animation: none !important; }
+  #termsModal .terms-header h2 { animation: none !important; }
+  #termsModal.modal-overlay { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+}
+@media (max-width: 640px) {
+  #termsModal.modal-overlay { padding: 0.5rem; }
+  .terms-modal-content {
+    padding: 1rem 0.8rem 0.8rem;
+    max-height: 94vh;
+    border-radius: 1.5rem;
+  }
+  .terms-header i.terms-icon { font-size: 1.8rem; }
+  .terms-header h2 { font-size: 0.9rem; letter-spacing: 1px; }
+  .terms-header .terms-version { font-size: 0.45rem; }
+  .terms-header .terms-subtitle { font-size: 0.4rem; }
+  .terms-body {
+    max-height: 48vh;
+    padding: 0.6rem 0.7rem;
+  }
+  .terms-body p,
+  .terms-body li,
+  .terms-body .terms-highlight,
+  .terms-body .terms-warning { font-size: 0.5rem; }
+  .terms-body h3 { font-size: 0.62rem; }
+  .terms-body h4 { font-size: 0.53rem; }
+  .terms-checkbox-row label { font-size: 0.48rem; }
+  .terms-actions { flex-direction: column; }
+  .terms-actions .cyber-btn.decline { flex: 1; }
+  .terms-actions .cyber-btn { min-height: 40px; }
+}
   </style>
 </head>
 <body>
@@ -1947,6 +2314,177 @@ body.rtl .lang-menu { right: auto; left: 0; transform-origin: top left; }
 
 <!-- ===== ZK INFO MODAL ===== -->
 <div id="zkInfoModal" class="modal-overlay">
+</div>
+
+<!-- ===== TERMS OF USE MODAL ===== -->
+<div id="termsModal" class="modal-overlay" style="z-index: 3600;">
+  <div class="terms-modal-content">
+    <div class="terms-header">
+      <i class="fas fa-file-contract terms-icon"></i>
+      <h2>TERMS OF USE</h2>
+      <div class="terms-version">Bradicoin Blockchain · Version 1.0</div>
+      <div class="terms-subtitle">General Conditions & User Acknowledgment</div>
+    </div>
+
+    <div class="terms-body" id="termsBody">
+      <p>Welcome to <strong>Bradicoin Blockchain</strong>. These Terms of Use establish the general conditions governing access to and use of the Bradicoin Wallet and the services made available within the Bradicoin Blockchain ecosystem.</p>
+      <p>Bradicoin is a technology project focused on the development and use of a blockchain infrastructure and a digital asset known as Bradicoin. By creating a digital wallet, accessing, or using the services provided, the user acknowledges having been given access to these Terms of Use and agrees to read, understand, and accept them before using the platform.</p>
+
+      <h3>1. Definitions</h3>
+      <ul>
+        <li><strong>Bradicoin:</strong> A digital asset that is part of the Bradicoin Blockchain ecosystem.</li>
+        <li><strong>Bradicoin Blockchain:</strong> A technological infrastructure designed to record, process, and validate operations in accordance with the network's technical operating rules.</li>
+        <li><strong>Bradicoin Wallet:</strong> A digital wallet application designed to manage and interact with assets and services compatible with the Bradicoin ecosystem.</li>
+        <li><strong>Non-Custodial Wallet:</strong> A type of wallet in which control over the cryptographic credentials required to access and manage assets remains the user's responsibility.</li>
+        <li><strong>User:</strong> Any individual who creates a Bradicoin Wallet or uses the services provided within the ecosystem.</li>
+        <li><strong>Transaction:</strong> A digital operation involving the transfer or movement of assets, recorded or submitted to the blockchain infrastructure.</li>
+      </ul>
+
+      <h3>2. Purpose of Bradicoin Blockchain</h3>
+      <p>Bradicoin Blockchain is a technological project developed to establish its own ecosystem for the use of digital assets. Its purpose is to provide an infrastructure that enables digital operations using the Bradicoin cryptocurrency through a wallet compatible with the network's operating rules.</p>
+      <p>The project seeks to develop its functionalities progressively, following principles of security, stability, transparency, and technological advancement. Participation in the ecosystem does not constitute the acquisition of equity, partnership, ownership interest in the company responsible for the project, or any automatic entitlement to profit distributions.</p>
+
+      <h3>3. About the Bradicoin Cryptocurrency</h3>
+      <p>Bradicoin is a digital asset developed to be part of the Bradicoin Blockchain ecosystem. Its use is subject to the operating rules of the technological infrastructure and the functionalities made available by the platform.</p>
+      <h4>The user should understand that:</h4>
+      <ul>
+        <li>Bradicoin is not a physical currency.</li>
+        <li>Bradicoin does not, by itself, represent money deposited with a banking institution.</li>
+        <li>The cryptocurrency is subject to the technical rules of its respective infrastructure.</li>
+        <li>Its economic value, if trading or market activity exists, may fluctuate according to supply and demand conditions and other external factors.</li>
+        <li>There is no guarantee of appreciation, liquidity, profitability, or financial returns.</li>
+        <li>The acquisition or use of Bradicoin involves risks inherent to digital assets.</li>
+      </ul>
+      <div class="terms-highlight">Bradicoin should not be interpreted as a promise of investment returns, guaranteed income, or a mechanism for financial enrichment.</div>
+
+      <h3>4. About Bradicoin Blockchain</h3>
+      <p>Bradicoin Blockchain constitutes the technological infrastructure that supports operations compatible with the Bradicoin ecosystem. Operations carried out on the network follow the technical mechanisms, protocols, and validation rules implemented within its infrastructure.</p>
+      <h4>The user acknowledges that:</h4>
+      <ul>
+        <li>Transactions depend on the operation and validation mechanisms of the network.</li>
+        <li>Transaction confirmation takes place in accordance with the infrastructure's technical rules.</li>
+        <li>Properly confirmed records may remain permanently stored.</li>
+        <li>Certain operations may be irreversible.</li>
+        <li>Network availability may be affected by technical, operational, or external factors.</li>
+        <li>Changes and updates may be implemented to improve the infrastructure's operation.</li>
+      </ul>
+
+      <h3>5. Operation of the Bradicoin Wallet</h3>
+      <p>Bradicoin Wallet is a digital wallet developed to allow users to access the functionalities available within the Bradicoin ecosystem. The wallet operates under a <strong>non-custodial model</strong>.</p>
+      <p>This means that the wallet's structure is designed to allow users to maintain control over the cryptographic credentials required to manage their assets, without relying on the conventional custody services of a financial institution. Bradicoin Wallet should not be confused with a bank account, payment account, or traditional financial deposit service.</p>
+      <p>Responsibility for managing credentials and authorizing transactions belongs to the user, subject to the applicable legal and technical responsibilities.</p>
+
+      <h3>6. Wallet Creation, Password and Security</h3>
+      <p>During the creation of a Bradicoin Wallet, the user establishes personal access credentials, including a password. The password is security-related information and must be protected by the user.</p>
+      <h4>The user agrees to:</h4>
+      <ul>
+        <li>Create a secure password for personal use.</li>
+        <li>Not share access credentials with third parties.</li>
+        <li>Not store access information in unsecured locations.</li>
+        <li>Avoid using compromised or untrusted devices.</li>
+        <li>Not disclose confidential information on suspicious websites, applications, or in response to suspicious requests.</li>
+        <li>Adopt reasonable measures to prevent unauthorized access to the wallet.</li>
+      </ul>
+      <div class="terms-warning">The loss of the password, private keys, or information required for recovery may result in the inability to access digital assets. Due to the non-custodial model, Bradicoin cannot guarantee the recovery of credentials or assets when it does not possess the technical means necessary to perform such recovery.</div>
+
+      <h3>7. Responsibility for Transactions</h3>
+      <p>The user is responsible for carefully reviewing the information associated with each operation before authorizing its execution. Before making a transfer, the user must verify:</p>
+      <ul>
+        <li>The destination address.</li>
+        <li>The transaction amount.</li>
+        <li>The compatibility of the network being used.</li>
+        <li>The information displayed in the transaction confirmation.</li>
+        <li>Any applicable fees.</li>
+      </ul>
+      <p>The user acknowledges that input errors, transfers to incorrect addresses, use of incompatible networks, or improper sharing of credentials may result in the loss of digital assets. A transaction confirmed on the blockchain may not be eligible for cancellation, refund, or reversal.</p>
+
+      <h3>8. Fees and Operational Costs</h3>
+      <p>Use of the blockchain infrastructure may involve fees related to transaction processing and validation, in accordance with the network's technical rules. Whenever fees or costs related to the services provided by the platform apply, the corresponding conditions must be clearly disclosed to the user before the operation, where applicable.</p>
+      <p>The user acknowledges that certain network fees may be independent of the application and related to the operation of the blockchain infrastructure itself.</p>
+
+      <h3>9. Risks and Limitations of Digital Assets</h3>
+      <p>The use of cryptocurrencies and blockchain technologies involves risks that must be understood before carrying out any operation. These risks include:</p>
+      <ul>
+        <li>Volatility and fluctuations in the value of digital assets.</li>
+        <li>The possibility of partial or total loss of the economic value of assets.</li>
+        <li>Technological failures or security vulnerabilities.</li>
+        <li>Cyberattacks, scams, and fraud attempts.</li>
+        <li>Loss of passwords, private keys, or recovery information.</li>
+        <li>Temporary unavailability of the network or application.</li>
+        <li>Operational errors involving transfers.</li>
+        <li>Technological, regulatory, or market changes.</li>
+      </ul>
+      <p>The user acknowledges that participation in the Bradicoin ecosystem is undertaken through their own informed decision, taking into consideration the characteristics and risks of digital assets.</p>
+
+      <h3>10. User Obligations and Conduct</h3>
+      <p>The user agrees to use Bradicoin Wallet and the services of Bradicoin Blockchain ethically, responsibly, and in compliance with applicable laws. The following activities are expressly prohibited:</p>
+      <ul>
+        <li>Using the platform for fraudulent or illegal activities.</li>
+        <li>Engaging in money laundering or concealing funds of illegal origin.</li>
+        <li>Exploiting vulnerabilities to obtain unauthorized access.</li>
+        <li>Compromising the security or integrity of the infrastructure.</li>
+        <li>Using the application to harm other users.</li>
+        <li>Violating intellectual property rights or the rights of third parties.</li>
+        <li>Using the services in violation of these Terms of Use.</li>
+      </ul>
+
+      <h3>11. Privacy and Data Protection</h3>
+      <p>Bradicoin shall process personal data that may be collected during the use of its services in accordance with applicable legislation, particularly the Brazilian General Data Protection Law (Law No. 13,709/2018 — LGPD).</p>
+      <p>Users must have access to this policy in order to understand how their personal information is processed. The user acknowledges that certain technical transaction records may be incorporated into the blockchain infrastructure and may be subject to the permanent storage and consultation characteristics inherent to this technology.</p>
+
+      <h3>12. Platform Availability and Development</h3>
+      <p>Bradicoin Blockchain and Bradicoin Wallet are subject to ongoing technological development, maintenance, and improvement processes. Updates, corrections, improvements, functional changes, and periods of temporary unavailability may occur.</p>
+      <p>However, uninterrupted availability, the complete absence of failures, or operation free from external interference cannot be guaranteed.</p>
+
+      <h3>13. Limitation of Liability</h3>
+      <p>The use of Bradicoin Wallet and Bradicoin Blockchain must comply with the technical and operational limitations of the services provided. Bradicoin does not guarantee asset appreciation, financial returns, liquidity, or the absence of risks.</p>
+      <p>It also does not guarantee the recovery of assets resulting from user errors, loss of credentials, or irreversible transactions when it does not possess the technical means necessary to perform such recovery.</p>
+      <p>Nothing in these Terms shall be interpreted as excluding responsibilities that cannot legally be waived under applicable law.</p>
+
+      <h3>14. Amendments to These Terms</h3>
+      <p>These Terms of Use may be updated to reflect technological, operational, legal, or regulatory changes related to the Bradicoin ecosystem. Relevant changes shall be communicated to users through the channels made available by the platform.</p>
+      <p>Whenever necessary, users may be asked to provide renewed consent before continuing to use services affected by such changes. The current version shall remain available for user consultation.</p>
+
+      <h3>15. Applicable Law</h3>
+      <p>These Terms of Use shall be interpreted in accordance with applicable Brazilian legislation, particularly regulations concerning personal data protection, consumer relations, civil liability, and virtual assets, where applicable.</p>
+      <p>Any disputes shall be handled in accordance with the legal jurisdiction and consumer protection rules applicable to the user and the relationship established with the platform.</p>
+
+      <h3>16. User Acknowledgment and Acceptance</h3>
+      <p>By accepting these Terms of Use, the user expressly declares that:</p>
+      <ul>
+        <li>They have been given access to this document and the opportunity to read its provisions.</li>
+        <li>They understand the objectives and purpose of the Bradicoin Blockchain project.</li>
+        <li>They understand that Bradicoin is a digital asset and that its use involves risks.</li>
+        <li>They understand the operation of Bradicoin Wallet as a non-custodial wallet.</li>
+        <li>They acknowledge their responsibility for protecting their credentials and security information.</li>
+        <li>They understand that certain transactions confirmed on the blockchain may be irreversible.</li>
+        <li>They understand that there is no guarantee of appreciation, profitability, or financial returns.</li>
+        <li>They agree to use the services responsibly and in compliance with applicable law.</li>
+        <li>They agree to the conditions established in this document.</li>
+      </ul>
+      <div class="terms-highlight">Acceptance of these Terms constitutes the user's expression of agreement with the conditions set forth herein, without prejudice to the rights guaranteed under applicable law.</div>
+
+      <div class="terms-footer-brand">
+        <div class="brand-line1">BRADICOIN BLOCKCHAIN</div>
+        <div class="brand-line2">Technology, Transparency and Responsibility.</div>
+      </div>
+    </div>
+
+    <div class="terms-scroll-hint" id="termsScrollHint">▼ SCROLL TO READ THE FULL TERMS ▼</div>
+
+    <div class="terms-accept-area">
+      <div class="terms-checkbox-row" id="termsCheckboxRow" onclick="toggleTermsCheckbox()">
+        <input type="checkbox" id="termsCheckbox" onclick="event.stopPropagation(); toggleTermsCheckbox();">
+        <label for="termsCheckbox" onclick="event.stopPropagation();">
+          I have read, understood, and <strong>agree to the Terms of Use</strong> of Bradicoin Blockchain (Version 1.0). I acknowledge that Bradicoin is a digital asset, that the wallet is non-custodial, that transactions may be irreversible, and that there is no guarantee of financial returns.
+        </label>
+      </div>
+      <div class="terms-actions">
+        <button id="termsDeclineBtn" class="cyber-btn danger decline"><i class="fas fa-times"></i> Decline</button>
+        <button id="termsAcceptBtn" class="cyber-btn accept" disabled><i class="fas fa-check-circle"></i> Accept &amp; Continue</button>
+      </div>
+    </div>
+  </div>
 </div>
 
 <!-- ===== RECEIVE MODAL COM QR CODE ===== -->
@@ -3779,6 +4317,130 @@ function lockWalletNow() {
     showToast("🔒 " + (translations[currentLang]?.walletLocked || "Wallet locked"), "info");
     showLoginScreen();
 }
+
+/* ===================== TERMS OF USE (OTIMIZADO) ===================== */
+const TERMS_VERSION = '1.0';
+const TERMS_STORAGE_KEY = 'bradicoin_terms_accepted';
+let termsPendingCallback = null;
+
+function showTermsModal(callback) {
+  termsPendingCallback = callback || null;
+  const modal = document.getElementById('termsModal');
+  if (!modal) return;
+  modal.style.display = 'flex';
+
+  const cb = document.getElementById('termsCheckbox');
+  const row = document.getElementById('termsCheckboxRow');
+  const acceptBtn = document.getElementById('termsAcceptBtn');
+  const hint = document.getElementById('termsScrollHint');
+  const body = document.getElementById('termsBody');
+  if (cb) cb.checked = false;
+  if (row) row.classList.remove('checked');
+  if (acceptBtn) acceptBtn.disabled = true;
+  if (hint) hint.style.display = 'block';
+  if (body) body.scrollTop = 0;
+}
+
+// ⚠️ NÃO inverte — só sincroniza o visual (evita travamento)
+function toggleTermsCheckbox() {
+  const cb = document.getElementById('termsCheckbox');
+  const row = document.getElementById('termsCheckboxRow');
+  const acceptBtn = document.getElementById('termsAcceptBtn');
+  if (!cb) return;
+  const isChecked = cb.checked;
+  if (row) row.classList.toggle('checked', isChecked);
+  if (acceptBtn) acceptBtn.disabled = !isChecked;
+}
+
+// ⚡ Otimizado com requestAnimationFrame (evita travar no scroll)
+let _termsScrollTicking = false;
+function checkTermsScrolled() {
+  if (_termsScrollTicking) return;
+  _termsScrollTicking = true;
+  requestAnimationFrame(() => {
+    const body = document.getElementById('termsBody');
+    const hint = document.getElementById('termsScrollHint');
+    if (body && hint) {
+      const atBottom = body.scrollTop + body.clientHeight >= body.scrollHeight - 8;
+      if (atBottom) hint.style.display = 'none';
+    }
+    _termsScrollTicking = false;
+  });
+}
+
+function acceptTerms() {
+  const cb = document.getElementById('termsCheckbox');
+  if (!cb || !cb.checked) return;
+
+  try {
+    localStorage.setItem(TERMS_STORAGE_KEY, JSON.stringify({
+      version: TERMS_VERSION,
+      acceptedAt: new Date().toISOString()
+    }));
+  } catch (e) {
+    console.warn('Could not save terms acceptance:', e);
+  }
+
+  const modal = document.getElementById('termsModal');
+  if (modal) modal.style.display = 'none';
+
+  if (typeof showToast === 'function') {
+    showToast('✅ Terms of Use accepted', 'success');
+  }
+
+  const cbFn = termsPendingCallback;
+  termsPendingCallback = null;
+  if (typeof cbFn === 'function') cbFn();
+}
+
+function declineTerms() {
+  const modal = document.getElementById('termsModal');
+  if (modal) modal.style.display = 'none';
+
+  if (typeof showToast === 'function') {
+    showToast('❌ You must accept the Terms of Use to continue', 'warning');
+  }
+
+  const loginScreen = document.getElementById('loginScreen');
+  const dashboard = document.getElementById('mainDashboard');
+  const seedModal = document.getElementById('seedModal');
+  if (seedModal) seedModal.style.display = 'none';
+  if (dashboard) dashboard.style.display = 'none';
+  if (loginScreen) loginScreen.style.display = 'flex';
+
+  if (typeof walletData !== 'undefined' && walletData) {
+    try { walletData = null; } catch (e) {}
+  }
+  const importGroup = document.getElementById('importGroup');
+  const unlockGroup = document.getElementById('unlockGroup');
+  if (importGroup) importGroup.style.display = 'none';
+  if (unlockGroup) unlockGroup.style.display = 'none';
+}
+
+function hasAcceptedCurrentTerms() {
+  try {
+    const raw = localStorage.getItem(TERMS_STORAGE_KEY);
+    if (!raw) return false;
+    const parsed = JSON.parse(raw);
+    return parsed && parsed.version === TERMS_VERSION;
+  } catch (e) {
+    return false;
+  }
+}
+
+// Listeners — registrados uma única vez
+document.addEventListener('DOMContentLoaded', function () {
+  const acceptBtn = document.getElementById('termsAcceptBtn');
+  const declineBtn = document.getElementById('termsDeclineBtn');
+  const body = document.getElementById('termsBody');
+
+  if (acceptBtn) acceptBtn.addEventListener('click', acceptTerms);
+  if (declineBtn) declineBtn.addEventListener('click', declineTerms);
+  if (body) {
+    body.addEventListener('scroll', checkTermsScrolled, { passive: true });
+    setTimeout(checkTermsScrolled, 100);
+  }
+});
 
 function saveWallet() {
     try {
@@ -7985,15 +8647,24 @@ if (authToken) {
     });
     
     document.getElementById('confirmSeedBtn').addEventListener('click', function(e) {
-        e.preventDefault();
-        const password = document.getElementById('walletPasswordInput').value;
-        if (password) {
+    e.preventDefault();
+    const password = document.getElementById('walletPasswordInput').value;
+    if (!password) {
+        showToast(translations[currentLang]?.createPassword || "Please create a password for your wallet", "error");
+        document.getElementById('walletPasswordInput').focus();
+        return;
+    }
+
+    if (hasAcceptedCurrentTerms()) {
+        // Já aceitou nesta versão → cria direto
+        finalizeWalletCreation(password);
+    } else {
+        // Primeira vez → mostra o Termo primeiro
+        showTermsModal(function () {
             finalizeWalletCreation(password);
-        } else {
-            showToast(translations[currentLang]?.createPassword || "Please create a password for your wallet", "error");
-            document.getElementById('walletPasswordInput').focus();
-        }
-    });
+        });
+    }
+});
     
     document.getElementById('copySeedBtn').addEventListener('click', function() {
         const seedWords = tempSeedForCreation || [];
