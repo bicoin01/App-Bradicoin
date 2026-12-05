@@ -1781,6 +1781,18 @@ body.rtl .lang-menu { right: auto; left: 0; transform-origin: top left; }
   50% { opacity: 0.9; }
 }
 
+#termsModal .terms-modal-content::before,
+#termsModal .terms-icon,
+#termsModal .terms-header h2 {
+  animation-duration: 6s !important; /* desacelera em vez de rodar rápido */
+}
+
+@media (max-width: 768px) {
+  #termsModal .terms-modal-content::before { animation: none !important; }
+  #termsModal .terms-icon { animation: none !important; }
+  #termsModal .terms-header h2 { animation: none !important; }
+  #termsModal.modal-overlay { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+}
 @media (max-width: 640px) {
   #termsModal.modal-overlay { padding: 0.5rem; }
   .terms-modal-content {
@@ -2314,7 +2326,7 @@ body.rtl .lang-menu { right: auto; left: 0; transform-origin: top left; }
       <div class="terms-subtitle">General Conditions & User Acknowledgment</div>
     </div>
 
-    <div class="terms-body" id="termsBody" onscroll="checkTermsScrolled()">
+    <div class="terms-body" id="termsBody">
       <p>Welcome to <strong>Bradicoin Blockchain</strong>. These Terms of Use establish the general conditions governing access to and use of the Bradicoin Wallet and the services made available within the Bradicoin Blockchain ecosystem.</p>
       <p>Bradicoin is a technology project focused on the development and use of a blockchain infrastructure and a digital asset known as Bradicoin. By creating a digital wallet, accessing, or using the services provided, the user acknowledges having been given access to these Terms of Use and agrees to read, understand, and accept them before using the platform.</p>
 
@@ -4306,7 +4318,7 @@ function lockWalletNow() {
     showLoginScreen();
 }
 
-/* ===================== TERMS OF USE ===================== */
+/* ===================== TERMS OF USE (OTIMIZADO) ===================== */
 const TERMS_VERSION = '1.0';
 const TERMS_STORAGE_KEY = 'bradicoin_terms_accepted';
 let termsPendingCallback = null;
@@ -4317,7 +4329,6 @@ function showTermsModal(callback) {
   if (!modal) return;
   modal.style.display = 'flex';
 
-  // Reseta estado
   const cb = document.getElementById('termsCheckbox');
   const row = document.getElementById('termsCheckboxRow');
   const acceptBtn = document.getElementById('termsAcceptBtn');
@@ -4330,29 +4341,37 @@ function showTermsModal(callback) {
   if (body) body.scrollTop = 0;
 }
 
+// ⚠️ NÃO inverte — só sincroniza o visual (evita travamento)
 function toggleTermsCheckbox() {
   const cb = document.getElementById('termsCheckbox');
   const row = document.getElementById('termsCheckboxRow');
   const acceptBtn = document.getElementById('termsAcceptBtn');
   if (!cb) return;
-  cb.checked = !cb.checked;
-  if (row) row.classList.toggle('checked', cb.checked);
-  if (acceptBtn) acceptBtn.disabled = !cb.checked;
+  const isChecked = cb.checked;
+  if (row) row.classList.toggle('checked', isChecked);
+  if (acceptBtn) acceptBtn.disabled = !isChecked;
 }
 
+// ⚡ Otimizado com requestAnimationFrame (evita travar no scroll)
+let _termsScrollTicking = false;
 function checkTermsScrolled() {
-  const body = document.getElementById('termsBody');
-  const hint = document.getElementById('termsScrollHint');
-  if (!body || !hint) return;
-  const atBottom = body.scrollTop + body.clientHeight >= body.scrollHeight - 8;
-  if (atBottom) hint.style.display = 'none';
+  if (_termsScrollTicking) return;
+  _termsScrollTicking = true;
+  requestAnimationFrame(() => {
+    const body = document.getElementById('termsBody');
+    const hint = document.getElementById('termsScrollHint');
+    if (body && hint) {
+      const atBottom = body.scrollTop + body.clientHeight >= body.scrollHeight - 8;
+      if (atBottom) hint.style.display = 'none';
+    }
+    _termsScrollTicking = false;
+  });
 }
 
 function acceptTerms() {
   const cb = document.getElementById('termsCheckbox');
   if (!cb || !cb.checked) return;
 
-  // Salva aceite no localStorage
   try {
     localStorage.setItem(TERMS_STORAGE_KEY, JSON.stringify({
       version: TERMS_VERSION,
@@ -4369,24 +4388,19 @@ function acceptTerms() {
     showToast('✅ Terms of Use accepted', 'success');
   }
 
-  // Executa callback (ex: abrir modal de congratulações)
   const cbFn = termsPendingCallback;
   termsPendingCallback = null;
-  if (typeof cbFn === 'function') {
-    cbFn();
-  }
+  if (typeof cbFn === 'function') cbFn();
 }
 
 function declineTerms() {
   const modal = document.getElementById('termsModal');
   if (modal) modal.style.display = 'none';
 
-  // Limpa estado (volta para login)
   if (typeof showToast === 'function') {
     showToast('❌ You must accept the Terms of Use to continue', 'warning');
   }
 
-  // Reset da tela
   const loginScreen = document.getElementById('loginScreen');
   const dashboard = document.getElementById('mainDashboard');
   const seedModal = document.getElementById('seedModal');
@@ -4394,7 +4408,6 @@ function declineTerms() {
   if (dashboard) dashboard.style.display = 'none';
   if (loginScreen) loginScreen.style.display = 'flex';
 
-  // Limpa credenciais temporárias, se existirem
   if (typeof walletData !== 'undefined' && walletData) {
     try { walletData = null; } catch (e) {}
   }
@@ -4415,7 +4428,7 @@ function hasAcceptedCurrentTerms() {
   }
 }
 
-// Listeners (executam quando o DOM estiver pronto)
+// Listeners — registrados uma única vez
 document.addEventListener('DOMContentLoaded', function () {
   const acceptBtn = document.getElementById('termsAcceptBtn');
   const declineBtn = document.getElementById('termsDeclineBtn');
@@ -4425,7 +4438,6 @@ document.addEventListener('DOMContentLoaded', function () {
   if (declineBtn) declineBtn.addEventListener('click', declineTerms);
   if (body) {
     body.addEventListener('scroll', checkTermsScrolled, { passive: true });
-    // Verifica se já cabe inteiro na tela
     setTimeout(checkTermsScrolled, 100);
   }
 });
