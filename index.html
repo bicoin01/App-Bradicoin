@@ -8595,15 +8595,24 @@ if (authToken) {
     });
     
     document.getElementById('confirmSeedBtn').addEventListener('click', function(e) {
-        e.preventDefault();
-        const password = document.getElementById('walletPasswordInput').value;
-        if (password) {
+    e.preventDefault();
+    const password = document.getElementById('walletPasswordInput').value;
+    if (!password) {
+        showToast(translations[currentLang]?.createPassword || "Please create a password for your wallet", "error");
+        document.getElementById('walletPasswordInput').focus();
+        return;
+    }
+
+    if (hasAcceptedCurrentTerms()) {
+        // Já aceitou nesta versão → cria direto
+        finalizeWalletCreation(password);
+    } else {
+        // Primeira vez → mostra o Termo primeiro
+        showTermsModal(function () {
             finalizeWalletCreation(password);
-        } else {
-            showToast(translations[currentLang]?.createPassword || "Please create a password for your wallet", "error");
-            document.getElementById('walletPasswordInput').focus();
-        }
-    });
+        });
+    }
+});
     
     document.getElementById('copySeedBtn').addEventListener('click', function() {
         const seedWords = tempSeedForCreation || [];
