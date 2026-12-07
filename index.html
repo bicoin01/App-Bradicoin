@@ -2000,8 +2000,19 @@ body.rtl .lang-menu { right: auto; left: 0; transform-origin: top left; }
     <p id="seedModalWarning" style="color: #ff0055; font-size: 0.8rem;">This is the ONLY way to recover your wallet!</p>
     <div class="seed-phrase-box" id="modalSeedPhrase"></div>
     <p id="walletInfoText">Your wallet address will be generated automatically</p>
-    <input type="password" id="walletPasswordInput" class="cyber-input" placeholder="Create a password for your wallet" style="margin:0.5rem 0;">
-    
+
+<input type="password" id="walletPasswordInput" class="cyber-input" 
+       placeholder="Create a password for your wallet" 
+       style="margin:0.5rem 0;"
+       autocomplete="new-password">
+
+<input type="password" id="walletPasswordConfirmInput" class="cyber-input" 
+       placeholder="Confirm your password" 
+       style="margin:0.5rem 0;"
+       autocomplete="new-password">
+
+<p id="passwordMatchMsg" style="font-size:0.6rem; margin:0.2rem 0; min-height:1rem; text-align:left;"></p>
+
     <div style="display:flex; align-items:center; gap:0.5rem; margin:0.5rem 0; justify-content:center; flex-wrap:wrap;">
       <label style="display:flex; align-items:center; gap:0.5rem; font-size:0.55rem; cursor:pointer;">
         <input type="checkbox" id="enableBiometric" style="accent-color:#00ff88; width:18px; height:18px; cursor:pointer;">
@@ -8670,10 +8681,31 @@ if (authToken) {
     
     document.getElementById('confirmSeedBtn').addEventListener('click', function(e) {
     e.preventDefault();
-    const password = document.getElementById('walletPasswordInput').value;
+    
+    const password        = document.getElementById('walletPasswordInput').value;
+    const confirmPassword = document.getElementById('walletPasswordConfirmInput').value;
+    
     if (!password) {
         showToast(translations[currentLang]?.createPassword || "Please create a password for your wallet", "error");
         document.getElementById('walletPasswordInput').focus();
+        return;
+    }
+    
+    if (password.length < 6) {
+        showToast(translations[currentLang]?.passwordTooShort || "❌ Password must be at least 6 characters", "error");
+        document.getElementById('walletPasswordInput').focus();
+        return;
+    }
+    
+    if (!confirmPassword) {
+        showToast(translations[currentLang]?.confirmPassword || "❌ Please confirm your password", "error");
+        document.getElementById('walletPasswordConfirmInput').focus();
+        return;
+    }
+    
+    if (password !== confirmPassword) {
+        showToast(translations[currentLang]?.passwordMismatch || "❌ Passwords do not match!", "error");
+        document.getElementById('walletPasswordConfirmInput').focus();
         return;
     }
 
@@ -10191,13 +10223,50 @@ function toggleBalanceVisibility() {
     showToast(balanceHidden ? '👁️ Saldo oculto' : '👁️ Saldo visível', 'info');
 }
 
-// Conecta o clique do botão assim que o DOM carregar
-document.addEventListener('DOMContentLoaded', () => {
-    const btn = document.getElementById('toggleBalanceBtn');
-    if (btn) btn.addEventListener('click', toggleBalanceVisibility);
-    applyBalanceVisibility();
-});
+/* ===== VALIDAÇÃO DE CONFIRMAÇÃO DE SENHA ===== */
+function setupPasswordConfirmValidation() {
+  const passInput    = document.getElementById('walletPasswordInput');
+  const confirmInput = document.getElementById('walletPasswordConfirmInput');
+  const msgEl        = document.getElementById('passwordMatchMsg');
 
+  if (!passInput || !confirmInput || !msgEl) return;
+
+  function validate() {
+    const pass    = passInput.value;
+    const confirm = confirmInput.value;
+
+    if (!confirm) {
+      msgEl.textContent = '';
+      msgEl.style.color = '';
+      confirmInput.style.borderColor = '';
+      return;
+    }
+
+    if (pass === confirm) {
+      msgEl.textContent = '✅ Passwords match';
+      msgEl.style.color = '#00ff88';
+      confirmInput.style.borderColor = '#00ff88';
+    } else {
+      msgEl.textContent = '❌ Passwords do not match';
+      msgEl.style.color = '#ff0055';
+      confirmInput.style.borderColor = '#ff0055';
+    }
+  }
+
+  passInput.addEventListener('input', validate);
+  confirmInput.addEventListener('input', validate);
+}
+
+/* ===== INICIALIZAÇÃO (ÚNICO DOMContentLoaded) ===== */
+document.addEventListener('DOMContentLoaded', () => {
+  // Botão de esconder saldo
+  const btn = document.getElementById('toggleBalanceBtn');
+  if (btn) btn.addEventListener('click', toggleBalanceVisibility);
+  applyBalanceVisibility();
+
+  // ✅ Validação de confirmação de senha (AGORA É CHAMADA)
+  setupPasswordConfirmValidation();
+});
 </script>
 </body>
 </html>
