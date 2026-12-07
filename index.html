@@ -4872,7 +4872,7 @@ function showHistory() {
     const txs = wallet.transactions || [];
     
     if (txs.length === 0) {
-        historyList.innerHTML = `<div class="history-empty">${translations[currentLang]?.noTransactions || 'No transactions yet'}</div>`;
+        historyList.innerHTML = `<div class="history-empty">${escapeHtml(translations[currentLang]?.noTransactions || 'No transactions yet')}</div>`;
     } else {
         historyList.innerHTML = txs.map(tx => {
             const isAirdrop = tx.type === 'airdrop';
@@ -4891,18 +4891,38 @@ function showHistory() {
             else if (isSent) { icon = '📤'; typeLabel = translations[currentLang]?.sent || 'Sent'; color = '#ff4466'; }
             else if (isTip) { icon = '💝'; typeLabel = tx.type === 'tip_sent' ? (translations[currentLang]?.tipSent || 'Tip Sent') : (translations[currentLang]?.tipReceived || 'Tip Received'); color = '#ff6b9d'; }
             
+            // ✅ Todos os dados dinâmicos passam por escapeHtml
             let extraInfo = '';
-            if (tx.to) extraInfo += ` ${translations[currentLang]?.to || 'to'} ${tx.to.substring(0, 12)}...`;
-            if (tx.tokenName) extraInfo += ` | ${tx.tokenName} (${tx.tokenSymbol})`;
-            if (tx.message) extraInfo += ` | "${tx.message}"`;
+            if (tx.to) {
+                extraInfo += ` ${escapeHtml(translations[currentLang]?.to || 'to')} ${escapeHtml(String(tx.to).substring(0, 12))}...`;
+            }
+            if (tx.tokenName) {
+                extraInfo += ` | ${escapeHtml(tx.tokenName)} (${escapeHtml(tx.tokenSymbol || '')})`;
+            }
+            if (tx.message) {
+                extraInfo += ` | "${escapeHtml(tx.message)}"`;
+            }
+            
+            // ✅ Timestamp com fallback seguro
+            let timeStr = '';
+            try {
+                const d = new Date(tx.time);
+                timeStr = isNaN(d.getTime()) ? '' : d.toLocaleString();
+            } catch (_) {
+                timeStr = '';
+            }
+            
+            // ✅ Amount e fee escapados
+            const amountStr = escapeHtml(String(tx.amount ?? '0'));
+            const feeStr = tx.fee ? `(fee: ${escapeHtml(String(tx.fee))})` : '';
             
             return `<div class="history-item">
                 <div>
-                    <span class="h-type" style="color:${color};">${icon} ${typeLabel}</span>
+                    <span class="h-type" style="color:${color};">${icon} ${escapeHtml(typeLabel)}</span>
                     ${extraInfo}
-                    <div class="h-time">${new Date(tx.time).toLocaleString()}</div>
+                    <div class="h-time">${escapeHtml(timeStr)}</div>
                 </div>
-                <div class="h-amount" style="color:${color};">${tx.amount} BRD ${tx.fee ? `(fee: ${tx.fee})` : ''}</div>
+                <div class="h-amount" style="color:${color};">${amountStr} BRD ${feeStr}</div>
             </div>`;
         }).join('');
     }
@@ -4929,35 +4949,45 @@ function updateTokensUI() {
     
     if (noMsg) noMsg.style.display = 'none';
     
-    container.innerHTML = wallet.tokens.map((token, index) => `
+    container.innerHTML = wallet.tokens.map((token, index) => {
+        // ✅ Logo validado: só aceita data:image/... (bloqueia javascript:, onerror=, etc.)
+        const safeLogo = safeImgSrc(token.logo);
+        const logoHtml = safeLogo
+            ? `<img src="${safeLogo}" alt="${escapeHtml(token.name || '')}">`
+            : `<div style="width:50px;height:50px;border-radius:0.5rem;background:linear-gradient(135deg,#a855f7,#00d4ff);display:flex;align-items:center;justify-content:center;font-size:1.2rem;">🪙</div>`;
+        
+        // ✅ Supply: garante número válido
+        let supplyStr = '0';
+        try {
+            const n = Number(token.supply);
+            supplyStr = isNaN(n) ? '0' : n.toLocaleString();
+        } catch (_) {
+            supplyStr = '0';
+        }
+        
+        // ✅ Data: fallback seguro
+        let dateStr = '';
+        try {
+            const d = new Date(token.createdAt);
+            dateStr = isNaN(d.getTime()) ? '' : d.toLocaleDateString();
+        } catch (_) {
+            dateStr = '';
+        }
+        
+        return `
         <div class="token-card">
-            ${token.logo ? `<img src="${token.logo}" alt="${token.name}">` : `<div style="width:50px;height:50px;border-radius:0.5rem;background:linear-gradient(135deg,#a855f7,#00d4ff);display:flex;align-items:center;justify-content:center;font-size:1.2rem;">🪙</div>`}
+            ${logoHtml}
             <div class="token-info">
-                <div class="token-name">${token.name}</div>
-                <div class="token-symbol">${token.symbol}</div>
-                <div class="token-supply">${translations[currentLang]?.supply || 'Supply'}: ${token.supply.toLocaleString()}</div>
-                <div style="font-size:0.4rem;color:#ffd700;">${translations[currentLang]?.created || 'Created'}: ${new Date(token.createdAt).toLocaleDateString()}</div>
+                <div class="token-name">${escapeHtml(token.name || '')}</div>
+                <div class="token-symbol">${escapeHtml(token.symbol || '')}</div>
+                <div class="token-supply">${escapeHtml(translations[currentLang]?.supply || 'Supply')}: ${escapeHtml(supplyStr)}</div>
+                <div style="font-size:0.4rem;color:#ffd700;">${escapeHtml(translations[currentLang]?.created || 'Created')}: ${escapeHtml(dateStr)}</div>
             </div>
             <button onclick="deleteToken(${index})" class="cyber-btn danger small" style="font-size:0.4rem;padding:0.1rem 0.4rem;"><i class="fas fa-trash"></i></button>
             <button onclick="listTokenOnMarketplace(${index})" class="cyber-btn marketplace small" style="font-size:0.4rem;padding:0.1rem 0.4rem;"><i class="fas fa-store"></i></button>
         </div>
-    `).join('');
-}
-   function deleteToken(index) {
-    if (!wallet.tokens[index]) return;
-    document.getElementById('confirmDialog').style.display = 'flex';
-    document.getElementById('confirmDialogTitle').innerText = translations[currentLang]?.deleteToken || "Delete Token?";
-    document.getElementById('confirmDialogMessage').innerText = `${translations[currentLang]?.areYouSureDelete || 'Are you sure you want to delete'} ${wallet.tokens[index].name}?`;
-    document.getElementById('confirmYesBtn').onclick = function() {
-        document.getElementById('confirmDialog').style.display = 'none';
-        wallet.tokens.splice(index, 1);
-        saveWallet();
-        updateTokensUI();
-        showToast("🗑️ " + (translations[currentLang]?.tokenDeleted || "Token deleted!"), "info");
-    };
-    document.getElementById('confirmNoBtn').onclick = function() {
-        document.getElementById('confirmDialog').style.display = 'none';
-    };
+        `;
+    }).join('');
 }
 
 
@@ -5741,31 +5771,53 @@ function renderMarketplace(search = '') {
     if (search) {
         const s = search.toLowerCase();
         tokens = tokens.filter(t => 
-            t.name.toLowerCase().includes(s) || 
-            t.symbol.toLowerCase().includes(s)
+            String(t.name || '').toLowerCase().includes(s) || 
+            String(t.symbol || '').toLowerCase().includes(s)
         );
     }
     
     if (tokens.length === 0) {
-        container.innerHTML = `<div class="marketplace-empty">🌐 ${translations[currentLang]?.noTokensInMarketplace || 'No tokens found in the marketplace'}</div>`;
+        container.innerHTML = `<div class="marketplace-empty">🌐 ${escapeHtml(translations[currentLang]?.noTokensInMarketplace || 'No tokens found in the marketplace')}</div>`;
         return;
     }
     
-    container.innerHTML = tokens.map(token => `
+    container.innerHTML = tokens.map(token => {
+        const safeLogo = safeImgSrc(token.logo);
+        const logoHtml = safeLogo
+            ? `<img src="${safeLogo}" alt="${escapeHtml(token.name || '')}" style="width:40px;height:40px;border-radius:0.5rem;object-fit:cover;margin:0 auto;">`
+            : `<div style="width:40px;height:40px;border-radius:0.5rem;background:linear-gradient(135deg,#ff6b6b,#a855f7);display:flex;align-items:center;justify-content:center;margin:0 auto;font-size:1rem;">🪙</div>`;
+        
+        let supplyStr = '0';
+        try {
+            const n = Number(token.supply);
+            supplyStr = isNaN(n) ? '0' : n.toLocaleString();
+        } catch (_) { supplyStr = '0'; }
+        
+        const creatorStr = escapeHtml(String(token.creator || 'Unknown').substring(0, 10));
+        const tokenNameEscaped = escapeHtml(token.name || '');
+        
+        return `
         <div class="marketplace-item">
-            ${token.logo ? `<img src="${token.logo}" alt="${token.name}" style="width:40px;height:40px;border-radius:0.5rem;object-fit:cover;margin:0 auto;">` : `<div style="width:40px;height:40px;border-radius:0.5rem;background:linear-gradient(135deg,#ff6b6b,#a855f7);display:flex;align-items:center;justify-content:center;margin:0 auto;font-size:1rem;">🪙</div>`}
-            <div class="mkt-name">${token.name}</div>
-            <div class="mkt-symbol">${token.symbol}</div>
-            <div class="mkt-supply">${translations[currentLang]?.supply || 'Supply'}: ${token.supply.toLocaleString()}</div>
-            <div class="mkt-creator">👤 ${(token.creator || 'Unknown').substring(0, 10)}...</div>
-            <button onclick="showToast('🛒 ${translations[currentLang]?.tokenDetails || 'Token details'}: ${token.name}', 'info')" class="cyber-btn marketplace small" style="font-size:0.35rem;padding:0.1rem 0.3rem;margin-top:0.2rem;width:100%;">${translations[currentLang]?.viewDetails || 'View Details'}</button>
+            ${logoHtml}
+            <div class="mkt-name">${tokenNameEscaped}</div>
+            <div class="mkt-symbol">${escapeHtml(token.symbol || '')}</div>
+            <div class="mkt-supply">${escapeHtml(translations[currentLang]?.supply || 'Supply')}: ${escapeHtml(supplyStr)}</div>
+            <div class="mkt-creator">👤 ${creatorStr}...</div>
+            <button class="cyber-btn marketplace small mkt-view-details-btn" 
+                    data-token-name="${tokenNameEscaped}"
+                    style="font-size:0.35rem;padding:0.1rem 0.3rem;margin-top:0.2rem;width:100%;">
+                ${escapeHtml(translations[currentLang]?.viewDetails || 'View Details')}
+            </button>
         </div>
-    `).join('');
-}
-
-function refreshMarketplace() {
-    renderMarketplace(document.getElementById('marketplaceSearch').value);
-    showToast("🔄 " + (translations[currentLang]?.marketplaceRefreshed || "Marketplace refreshed!"), "success");
+        `;
+    }).join('');
+    
+    container.querySelectorAll('.mkt-view-details-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            const name = this.getAttribute('data-token-name') || '';
+            showToast(`🛒 ${translations[currentLang]?.tokenDetails || 'Token details'}: ${name}`, 'info');
+        });
+    });
 }
 
 // ================================================================
@@ -5861,14 +5913,37 @@ function updateNFTsUI() {
     
     if (noMsg) noMsg.style.display = 'none';
     
-    container.innerHTML = wallet.nfts.map((nft, index) => `
+    container.innerHTML = wallet.nfts.map((nft, index) => {
+        // ✅ Imagem validada: só data:image/... (bloqueia javascript:, onerror=, etc.)
+        const safeImage = safeImgSrc(nft.image);
+        const imageHtml = safeImage
+            ? `<img src="${safeImage}" alt="${escapeHtml(nft.title || '')}" class="nft-image">`
+            : `<div class="nft-image" style="display:flex;align-items:center;justify-content:center;font-size:2rem;background:#0a0f1e;">🖼️</div>`;
+        
+        // ✅ Preço: garante número válido
+        let priceStr = '0';
+        try {
+            const n = Number(nft.price);
+            priceStr = isNaN(n) ? '0' : n.toFixed(6);
+        } catch (_) {
+            priceStr = '0';
+        }
+        
+        // ✅ Owner: compara com wallet.address (ambos strings controladas localmente)
+        const isOwned = nft.owner === wallet.address;
+        const ownedLabel = isOwned
+            ? '✅ ' + escapeHtml(translations[currentLang]?.owned || 'Owned')
+            : '🔹 ' + escapeHtml(translations[currentLang]?.forSale || 'For Sale');
+        
+        return `
         <div class="nft-card" onclick="showNFTDetail(${index})">
-            ${nft.image ? `<img src="${nft.image}" alt="${nft.title}" class="nft-image">` : `<div class="nft-image" style="display:flex;align-items:center;justify-content:center;font-size:2rem;background:#0a0f1e;">🖼️</div>`}
-            <div class="nft-title">${nft.title}</div>
-            <div class="nft-price">💰 ${nft.price} BRD</div>
-            <div style="font-size:0.4rem;opacity:0.5;margin-top:0.2rem;">${nft.owner === wallet.address ? '✅ ' + (translations[currentLang]?.owned || 'Owned') : '🔹 ' + (translations[currentLang]?.forSale || 'For Sale')}</div>
+            ${imageHtml}
+            <div class="nft-title">${escapeHtml(nft.title || '')}</div>
+            <div class="nft-price">💰 ${escapeHtml(priceStr)} BRD</div>
+            <div style="font-size:0.4rem;opacity:0.5;margin-top:0.2rem;">${ownedLabel}</div>
         </div>
-    `).join('');
+        `;
+    }).join('');
 }
 
 function openCreateNFTModal() {
