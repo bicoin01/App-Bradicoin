@@ -1947,7 +1947,11 @@ body.rtl .lang-menu { right: auto; left: 0; transform-origin: top left; }
 <!-- ===== LOGIN SCREEN ===== -->
 <div id="loginScreen" class="login-screen">
   <div class="login-content">
-    <div class="login-logo"><i class="fas fa-microchip"></i></div>
+    <div class="login-logo">
+  <img src="https://github.com/bicoin01/App-Bradicoin/blob/main/logo-bradicoin.png?raw=true" 
+       alt="BradiCoin Logo" 
+       style="width:100%; height:100%; object-fit:contain; border-radius:2rem;">
+</div>
     <h1 id="mainTitle">BRADICOIN</h1>
     <p id="subtitle">Secure Crypto Wallet Platform</p>
     <p id="desc">Create · Import · Stake · Earn</p>
@@ -1957,35 +1961,54 @@ body.rtl .lang-menu { right: auto; left: 0; transform-origin: top left; }
     </div>
   
     <div id="importGroup" style="display:none; margin-top:1.5rem;">
-      <div style="display:flex; gap:0.5rem; margin-bottom:0.5rem;">
-        <button id="backToLoginFromImport" class="cyber-btn back small" style="flex:1;"><i class="fas fa-arrow-left"></i> <span id="backImportText">Back</span></button>
-      </div>
-      <textarea id="importSeedInput" class="cyber-input" rows="3" placeholder="Enter your 12-word seed phrase"></textarea>
-      <input type="password" id="importPasswordInput" class="cyber-input" placeholder="Create a password" style="margin-top:0.5rem;">
-      <button id="confirmImportBtn" class="cyber-btn primary" style="margin-top:0.8rem; width:100%;"><i class="fas fa-check"></i> <span id="confirmImportText">Import Wallet</span></button>
-    </div>
-    
-    <div id="unlockGroup" style="display:none; margin-top:1.5rem;">
-      <input type="password" id="unlockPasswordInput" class="cyber-input" placeholder="Enter your wallet password">
-      <div style="display:flex; gap:0.5rem; margin-top:0.5rem;">
-        <input type="text" id="unlock2FAInput" class="cyber-input" placeholder="2FA Code (if enabled)" style="flex:1; font-size:0.6rem;">
-      </div>
-      
-      <div id="biometricContainer" style="display:none; margin:0.5rem 0;">
-        <button id="biometricLoginBtn" class="cyber-btn success" style="width:100%; font-size:0.65rem; padding:0.6rem;">
-          <i class="fas fa-fingerprint" style="font-size:1.2rem;"></i> 
-          <span id="biometricLoginText">🔐 Login with Fingerprint</span>
-        </button>
-        <div style="display:flex; align-items:center; gap:0.5rem; margin-top:0.3rem; justify-content:center;">
-          <span style="font-size:0.45rem; opacity:0.5;">👆 Use your fingerprint or continue with password</span>
-          <span class="biometric-status" id="biometricStatus" style="font-size:0.4rem; color:#00ff88;">● Ready</span>
-        </div>
-      </div>
-      
-      <button id="unlockWalletBtn" class="cyber-btn primary" style="margin-top:0.8rem; width:100%;"><i class="fas fa-unlock-alt"></i> <span id="unlockBtnText">Unlock Wallet</span></button>
-      <p style="font-size:0.55rem; margin-top:0.5rem; opacity:0.6;">🔐 Your keys, your crypto. 2FA available</p>
+  <div style="display:flex; gap:0.5rem; margin-bottom:0.5rem;">
+    <button id="backToLoginFromImport" class="cyber-btn back small" style="flex:1;">
+      <i class="fas fa-arrow-left"></i> <span id="backImportText">Back</span>
+    </button>
+  </div>
+
+  <textarea id="importSeedInput" class="cyber-input" rows="3" placeholder="Enter your 12-word seed phrase"></textarea>
+
+  <input type="password" id="importPasswordInput" class="cyber-input" 
+         placeholder="Create a password" 
+         style="margin-top:0.5rem;"
+         autocomplete="new-password">
+
+  <input type="password" id="importPasswordConfirmInput" class="cyber-input" 
+         placeholder="Confirm your password" 
+         style="margin-top:0.5rem;"
+         autocomplete="new-password">
+
+  <p id="importPasswordMatchMsg" style="font-size:0.6rem; margin:0.2rem 0; min-height:1rem; text-align:left;"></p>
+
+  <button id="confirmImportBtn" class="cyber-btn primary" style="margin-top:0.8rem; width:100%;">
+    <i class="fas fa-check"></i> <span id="confirmImportText">Import Wallet</span>
+  </button>
+</div>
+
+<div id="unlockGroup" style="display:none; margin-top:1.5rem;">
+  <input type="password" id="unlockPasswordInput" class="cyber-input" placeholder="Enter your wallet password">
+  
+  <div style="display:flex; gap:0.5rem; margin-top:0.5rem;">
+    <input type="text" id="unlock2FAInput" class="cyber-input" placeholder="2FA Code (if enabled)" style="flex:1; font-size:0.6rem;">
+  </div>
+  
+  <div id="biometricContainer" style="display:none; margin:0.5rem 0;">
+    <button id="biometricLoginBtn" class="cyber-btn success" style="width:100%; font-size:0.65rem; padding:0.6rem;">
+      <i class="fas fa-fingerprint" style="font-size:1.2rem;"></i> 
+      <span id="biometricLoginText">🔐 Login with Fingerprint</span>
+    </button>
+    <div style="display:flex; align-items:center; gap:0.5rem; margin-top:0.3rem; justify-content:center;">
+      <span style="font-size:0.45rem; opacity:0.5;">👆 Use your fingerprint or continue with password</span>
+      <span class="biometric-status" id="biometricStatus" style="font-size:0.4rem; color:#00ff88;">● Ready</span>
     </div>
   </div>
+  
+  <button id="unlockWalletBtn" class="cyber-btn primary" style="margin-top:0.8rem; width:100%;">
+    <i class="fas fa-unlock-alt"></i> <span id="unlockBtnText">Unlock Wallet</span>
+  </button>
+  
+  <p style="font-size:0.55rem; margin-top:0.5rem; opacity:0.6;">🔐 Your keys, your crypto. 2FA available</p>
 </div>
 
 <!-- ===== SEED PHRASE MODAL ===== -->
@@ -1996,8 +2019,19 @@ body.rtl .lang-menu { right: auto; left: 0; transform-origin: top left; }
     <p id="seedModalWarning" style="color: #ff0055; font-size: 0.8rem;">This is the ONLY way to recover your wallet!</p>
     <div class="seed-phrase-box" id="modalSeedPhrase"></div>
     <p id="walletInfoText">Your wallet address will be generated automatically</p>
-    <input type="password" id="walletPasswordInput" class="cyber-input" placeholder="Create a password for your wallet" style="margin:0.5rem 0;">
-    
+
+<input type="password" id="walletPasswordInput" class="cyber-input" 
+       placeholder="Create a password for your wallet" 
+       style="margin:0.5rem 0;"
+       autocomplete="new-password">
+
+<input type="password" id="walletPasswordConfirmInput" class="cyber-input" 
+       placeholder="Confirm your password" 
+       style="margin:0.5rem 0;"
+       autocomplete="new-password">
+
+<p id="passwordMatchMsg" style="font-size:0.6rem; margin:0.2rem 0; min-height:1rem; text-align:left;"></p>
+
     <div style="display:flex; align-items:center; gap:0.5rem; margin:0.5rem 0; justify-content:center; flex-wrap:wrap;">
       <label style="display:flex; align-items:center; gap:0.5rem; font-size:0.55rem; cursor:pointer;">
         <input type="checkbox" id="enableBiometric" style="accent-color:#00ff88; width:18px; height:18px; cursor:pointer;">
@@ -3023,18 +3057,36 @@ body.rtl .lang-menu { right: auto; left: 0; transform-origin: top left; }
 <div id="mainDashboard" class="main-dashboard">
   <div class="container">
     <div class="top-bar">
+      
       <div class="logo-area">
-        <div class="logo-placeholder"><i class="fas fa-microchip"></i></div>
+        <div class="logo-placeholder">
+          <img src="https://github.com/bicoin01/App-Bradicoin/blob/main/logo-small.png?raw=true" 
+               alt="BradiCoin" 
+               width="42" height="42"
+               style="width:100%; height:100%; object-fit:contain; border-radius:0.8rem;"
+               loading="eager" decoding="async">
+        </div>
         <h1 id="dashboardTitle" style="font-size:1.2rem;">BRADICOIN</h1>
-        <span class="network-badge"><i class="fas fa-link"></i> <span id="networkLabel">Mainnet</span></span>
+      </div>
+
+      <div class="top-bar-status">
+        <span class="network-badge">
+          <i class="fas fa-link"></i> <span id="networkLabel">Mainnet</span>
+        </span>
         <span class="notification-dot online" id="networkStatus"></span>
-        <span class="security-badge secure" id="securityBadge"><i class="fas fa-lock"></i> <span id="securityLabel">Secure</span></span>
+        <span class="security-badge secure" id="securityBadge">
+          <i class="fas fa-lock"></i> <span id="securityLabel">Secure</span>
+        </span>
         <span class="notification-bell" id="notificationBell" onclick="toggleNotifications()">
           <i class="fas fa-bell" style="font-size:1rem; color:#ffd700;"></i>
           <span class="badge" id="notifBadge">0</span>
         </span>
-        <span class="tip-badge"><i class="fas fa-heart"></i> <span id="tipsBadgeLabel">Tips</span></span>
+        <span class="tip-badge">
+          <i class="fas fa-heart"></i> <span id="tipsBadgeLabel">Tips</span>
+        </span>
       </div>
+
+    </div>
       <div class="price-ticker">
         <span>BRD/USD <span id="priceDisplay">$10.00</span></span>
         <span>24h <span id="priceChange" style="color:#00ff88;">+2.5%</span></span>
@@ -3302,6 +3354,15 @@ body.rtl .lang-menu { right: auto; left: 0; transform-origin: top left; }
 </div>
 
 <script>
+/* ===== PROTEÇÃO XSS ===== */
+function escapeHtml(v) {
+    return String(v ?? '').replace(/[&<>"']/g, c =>
+        ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+function safeImgSrc(src) {
+    return /^data:image\/(png|jpe?g|webp);base64,[A-Za-z0-9+/=]+$/.test(src || '') ? src : '';
+}
+
 // ================================================================
 // ============ CONFIGURAÇÃO DA API — BACKEND =====================
 // ================================================================
@@ -4811,7 +4872,7 @@ function showHistory() {
     const txs = wallet.transactions || [];
     
     if (txs.length === 0) {
-        historyList.innerHTML = `<div class="history-empty">${translations[currentLang]?.noTransactions || 'No transactions yet'}</div>`;
+        historyList.innerHTML = `<div class="history-empty">${escapeHtml(translations[currentLang]?.noTransactions || 'No transactions yet')}</div>`;
     } else {
         historyList.innerHTML = txs.map(tx => {
             const isAirdrop = tx.type === 'airdrop';
@@ -4830,18 +4891,38 @@ function showHistory() {
             else if (isSent) { icon = '📤'; typeLabel = translations[currentLang]?.sent || 'Sent'; color = '#ff4466'; }
             else if (isTip) { icon = '💝'; typeLabel = tx.type === 'tip_sent' ? (translations[currentLang]?.tipSent || 'Tip Sent') : (translations[currentLang]?.tipReceived || 'Tip Received'); color = '#ff6b9d'; }
             
+            // ✅ Todos os dados dinâmicos passam por escapeHtml
             let extraInfo = '';
-            if (tx.to) extraInfo += ` ${translations[currentLang]?.to || 'to'} ${tx.to.substring(0, 12)}...`;
-            if (tx.tokenName) extraInfo += ` | ${tx.tokenName} (${tx.tokenSymbol})`;
-            if (tx.message) extraInfo += ` | "${tx.message}"`;
+            if (tx.to) {
+                extraInfo += ` ${escapeHtml(translations[currentLang]?.to || 'to')} ${escapeHtml(String(tx.to).substring(0, 12))}...`;
+            }
+            if (tx.tokenName) {
+                extraInfo += ` | ${escapeHtml(tx.tokenName)} (${escapeHtml(tx.tokenSymbol || '')})`;
+            }
+            if (tx.message) {
+                extraInfo += ` | "${escapeHtml(tx.message)}"`;
+            }
+            
+            // ✅ Timestamp com fallback seguro
+            let timeStr = '';
+            try {
+                const d = new Date(tx.time);
+                timeStr = isNaN(d.getTime()) ? '' : d.toLocaleString();
+            } catch (_) {
+                timeStr = '';
+            }
+            
+            // ✅ Amount e fee escapados
+            const amountStr = escapeHtml(String(tx.amount ?? '0'));
+            const feeStr = tx.fee ? `(fee: ${escapeHtml(String(tx.fee))})` : '';
             
             return `<div class="history-item">
                 <div>
-                    <span class="h-type" style="color:${color};">${icon} ${typeLabel}</span>
+                    <span class="h-type" style="color:${color};">${icon} ${escapeHtml(typeLabel)}</span>
                     ${extraInfo}
-                    <div class="h-time">${new Date(tx.time).toLocaleString()}</div>
+                    <div class="h-time">${escapeHtml(timeStr)}</div>
                 </div>
-                <div class="h-amount" style="color:${color};">${tx.amount} BRD ${tx.fee ? `(fee: ${tx.fee})` : ''}</div>
+                <div class="h-amount" style="color:${color};">${amountStr} BRD ${feeStr}</div>
             </div>`;
         }).join('');
     }
@@ -4868,35 +4949,45 @@ function updateTokensUI() {
     
     if (noMsg) noMsg.style.display = 'none';
     
-    container.innerHTML = wallet.tokens.map((token, index) => `
+    container.innerHTML = wallet.tokens.map((token, index) => {
+        // ✅ Logo validado: só aceita data:image/... (bloqueia javascript:, onerror=, etc.)
+        const safeLogo = safeImgSrc(token.logo);
+        const logoHtml = safeLogo
+            ? `<img src="${safeLogo}" alt="${escapeHtml(token.name || '')}">`
+            : `<div style="width:50px;height:50px;border-radius:0.5rem;background:linear-gradient(135deg,#a855f7,#00d4ff);display:flex;align-items:center;justify-content:center;font-size:1.2rem;">🪙</div>`;
+        
+        // ✅ Supply: garante número válido
+        let supplyStr = '0';
+        try {
+            const n = Number(token.supply);
+            supplyStr = isNaN(n) ? '0' : n.toLocaleString();
+        } catch (_) {
+            supplyStr = '0';
+        }
+        
+        // ✅ Data: fallback seguro
+        let dateStr = '';
+        try {
+            const d = new Date(token.createdAt);
+            dateStr = isNaN(d.getTime()) ? '' : d.toLocaleDateString();
+        } catch (_) {
+            dateStr = '';
+        }
+        
+        return `
         <div class="token-card">
-            ${token.logo ? `<img src="${token.logo}" alt="${token.name}">` : `<div style="width:50px;height:50px;border-radius:0.5rem;background:linear-gradient(135deg,#a855f7,#00d4ff);display:flex;align-items:center;justify-content:center;font-size:1.2rem;">🪙</div>`}
+            ${logoHtml}
             <div class="token-info">
-                <div class="token-name">${token.name}</div>
-                <div class="token-symbol">${token.symbol}</div>
-                <div class="token-supply">${translations[currentLang]?.supply || 'Supply'}: ${token.supply.toLocaleString()}</div>
-                <div style="font-size:0.4rem;color:#ffd700;">${translations[currentLang]?.created || 'Created'}: ${new Date(token.createdAt).toLocaleDateString()}</div>
+                <div class="token-name">${escapeHtml(token.name || '')}</div>
+                <div class="token-symbol">${escapeHtml(token.symbol || '')}</div>
+                <div class="token-supply">${escapeHtml(translations[currentLang]?.supply || 'Supply')}: ${escapeHtml(supplyStr)}</div>
+                <div style="font-size:0.4rem;color:#ffd700;">${escapeHtml(translations[currentLang]?.created || 'Created')}: ${escapeHtml(dateStr)}</div>
             </div>
             <button onclick="deleteToken(${index})" class="cyber-btn danger small" style="font-size:0.4rem;padding:0.1rem 0.4rem;"><i class="fas fa-trash"></i></button>
             <button onclick="listTokenOnMarketplace(${index})" class="cyber-btn marketplace small" style="font-size:0.4rem;padding:0.1rem 0.4rem;"><i class="fas fa-store"></i></button>
         </div>
-    `).join('');
-}
-   function deleteToken(index) {
-    if (!wallet.tokens[index]) return;
-    document.getElementById('confirmDialog').style.display = 'flex';
-    document.getElementById('confirmDialogTitle').innerText = translations[currentLang]?.deleteToken || "Delete Token?";
-    document.getElementById('confirmDialogMessage').innerText = `${translations[currentLang]?.areYouSureDelete || 'Are you sure you want to delete'} ${wallet.tokens[index].name}?`;
-    document.getElementById('confirmYesBtn').onclick = function() {
-        document.getElementById('confirmDialog').style.display = 'none';
-        wallet.tokens.splice(index, 1);
-        saveWallet();
-        updateTokensUI();
-        showToast("🗑️ " + (translations[currentLang]?.tokenDeleted || "Token deleted!"), "info");
-    };
-    document.getElementById('confirmNoBtn').onclick = function() {
-        document.getElementById('confirmDialog').style.display = 'none';
-    };
+        `;
+    }).join('');
 }
 
 
@@ -5680,31 +5771,53 @@ function renderMarketplace(search = '') {
     if (search) {
         const s = search.toLowerCase();
         tokens = tokens.filter(t => 
-            t.name.toLowerCase().includes(s) || 
-            t.symbol.toLowerCase().includes(s)
+            String(t.name || '').toLowerCase().includes(s) || 
+            String(t.symbol || '').toLowerCase().includes(s)
         );
     }
     
     if (tokens.length === 0) {
-        container.innerHTML = `<div class="marketplace-empty">🌐 ${translations[currentLang]?.noTokensInMarketplace || 'No tokens found in the marketplace'}</div>`;
+        container.innerHTML = `<div class="marketplace-empty">🌐 ${escapeHtml(translations[currentLang]?.noTokensInMarketplace || 'No tokens found in the marketplace')}</div>`;
         return;
     }
     
-    container.innerHTML = tokens.map(token => `
+    container.innerHTML = tokens.map(token => {
+        const safeLogo = safeImgSrc(token.logo);
+        const logoHtml = safeLogo
+            ? `<img src="${safeLogo}" alt="${escapeHtml(token.name || '')}" style="width:40px;height:40px;border-radius:0.5rem;object-fit:cover;margin:0 auto;">`
+            : `<div style="width:40px;height:40px;border-radius:0.5rem;background:linear-gradient(135deg,#ff6b6b,#a855f7);display:flex;align-items:center;justify-content:center;margin:0 auto;font-size:1rem;">🪙</div>`;
+        
+        let supplyStr = '0';
+        try {
+            const n = Number(token.supply);
+            supplyStr = isNaN(n) ? '0' : n.toLocaleString();
+        } catch (_) { supplyStr = '0'; }
+        
+        const creatorStr = escapeHtml(String(token.creator || 'Unknown').substring(0, 10));
+        const tokenNameEscaped = escapeHtml(token.name || '');
+        
+        return `
         <div class="marketplace-item">
-            ${token.logo ? `<img src="${token.logo}" alt="${token.name}" style="width:40px;height:40px;border-radius:0.5rem;object-fit:cover;margin:0 auto;">` : `<div style="width:40px;height:40px;border-radius:0.5rem;background:linear-gradient(135deg,#ff6b6b,#a855f7);display:flex;align-items:center;justify-content:center;margin:0 auto;font-size:1rem;">🪙</div>`}
-            <div class="mkt-name">${token.name}</div>
-            <div class="mkt-symbol">${token.symbol}</div>
-            <div class="mkt-supply">${translations[currentLang]?.supply || 'Supply'}: ${token.supply.toLocaleString()}</div>
-            <div class="mkt-creator">👤 ${(token.creator || 'Unknown').substring(0, 10)}...</div>
-            <button onclick="showToast('🛒 ${translations[currentLang]?.tokenDetails || 'Token details'}: ${token.name}', 'info')" class="cyber-btn marketplace small" style="font-size:0.35rem;padding:0.1rem 0.3rem;margin-top:0.2rem;width:100%;">${translations[currentLang]?.viewDetails || 'View Details'}</button>
+            ${logoHtml}
+            <div class="mkt-name">${tokenNameEscaped}</div>
+            <div class="mkt-symbol">${escapeHtml(token.symbol || '')}</div>
+            <div class="mkt-supply">${escapeHtml(translations[currentLang]?.supply || 'Supply')}: ${escapeHtml(supplyStr)}</div>
+            <div class="mkt-creator">👤 ${creatorStr}...</div>
+            <button class="cyber-btn marketplace small mkt-view-details-btn" 
+                    data-token-name="${tokenNameEscaped}"
+                    style="font-size:0.35rem;padding:0.1rem 0.3rem;margin-top:0.2rem;width:100%;">
+                ${escapeHtml(translations[currentLang]?.viewDetails || 'View Details')}
+            </button>
         </div>
-    `).join('');
-}
-
-function refreshMarketplace() {
-    renderMarketplace(document.getElementById('marketplaceSearch').value);
-    showToast("🔄 " + (translations[currentLang]?.marketplaceRefreshed || "Marketplace refreshed!"), "success");
+        `;
+    }).join('');
+    
+    container.querySelectorAll('.mkt-view-details-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            const name = this.getAttribute('data-token-name') || '';
+            showToast(`🛒 ${translations[currentLang]?.tokenDetails || 'Token details'}: ${name}`, 'info');
+        });
+    });
 }
 
 // ================================================================
@@ -5800,14 +5913,37 @@ function updateNFTsUI() {
     
     if (noMsg) noMsg.style.display = 'none';
     
-    container.innerHTML = wallet.nfts.map((nft, index) => `
+    container.innerHTML = wallet.nfts.map((nft, index) => {
+        // ✅ Imagem validada: só data:image/... (bloqueia javascript:, onerror=, etc.)
+        const safeImage = safeImgSrc(nft.image);
+        const imageHtml = safeImage
+            ? `<img src="${safeImage}" alt="${escapeHtml(nft.title || '')}" class="nft-image">`
+            : `<div class="nft-image" style="display:flex;align-items:center;justify-content:center;font-size:2rem;background:#0a0f1e;">🖼️</div>`;
+        
+        // ✅ Preço: garante número válido
+        let priceStr = '0';
+        try {
+            const n = Number(nft.price);
+            priceStr = isNaN(n) ? '0' : n.toFixed(6);
+        } catch (_) {
+            priceStr = '0';
+        }
+        
+        // ✅ Owner: compara com wallet.address (ambos strings controladas localmente)
+        const isOwned = nft.owner === wallet.address;
+        const ownedLabel = isOwned
+            ? '✅ ' + escapeHtml(translations[currentLang]?.owned || 'Owned')
+            : '🔹 ' + escapeHtml(translations[currentLang]?.forSale || 'For Sale');
+        
+        return `
         <div class="nft-card" onclick="showNFTDetail(${index})">
-            ${nft.image ? `<img src="${nft.image}" alt="${nft.title}" class="nft-image">` : `<div class="nft-image" style="display:flex;align-items:center;justify-content:center;font-size:2rem;background:#0a0f1e;">🖼️</div>`}
-            <div class="nft-title">${nft.title}</div>
-            <div class="nft-price">💰 ${nft.price} BRD</div>
-            <div style="font-size:0.4rem;opacity:0.5;margin-top:0.2rem;">${nft.owner === wallet.address ? '✅ ' + (translations[currentLang]?.owned || 'Owned') : '🔹 ' + (translations[currentLang]?.forSale || 'For Sale')}</div>
+            ${imageHtml}
+            <div class="nft-title">${escapeHtml(nft.title || '')}</div>
+            <div class="nft-price">💰 ${escapeHtml(priceStr)} BRD</div>
+            <div style="font-size:0.4rem;opacity:0.5;margin-top:0.2rem;">${ownedLabel}</div>
         </div>
-    `).join('');
+        `;
+    }).join('');
 }
 
 function openCreateNFTModal() {
@@ -8636,22 +8772,102 @@ if (authToken) {
         document.getElementById('importGroup').style.display = 'block';
     });
     
-    document.getElementById('confirmImportBtn').addEventListener('click', function() {
-        const seed = document.getElementById('importSeedInput').value;
-        const password = document.getElementById('importPasswordInput').value;
-        if (seed && password) {
-            importWalletFromSeed(seed, password);
-        } else {
-            showToast(translations[currentLang]?.enterSeedAndPassword || "Enter seed phrase and password", "error");
-        }
-    });
+   document.getElementById('confirmImportBtn').addEventListener('click', function(e) {
+    e.preventDefault();
+
+    const seed            = document.getElementById('importSeedInput').value.trim();
+    const password        = document.getElementById('importPasswordInput').value;
+    const confirmPassword = document.getElementById('importPasswordConfirmInput').value;
+
+    if (!seed) {
+        showToast(translations[currentLang]?.enterSeed || "❌ Please enter your seed phrase", "error");
+        document.getElementById('importSeedInput').focus();
+        return;
+    }
+
+    const words = seed.split(/\s+/).filter(Boolean);
+    if (words.length !== 12) {
+        showToast(
+            translations[currentLang]?.seedMustHave12Words ||
+            `❌ Seed phrase must have exactly 12 words (you entered ${words.length})`,
+            "error"
+        );
+        document.getElementById('importSeedInput').focus();
+        return;
+    }
+
+    if (!password) {
+        showToast(translations[currentLang]?.createPassword || "❌ Please create a password", "error");
+        document.getElementById('importPasswordInput').focus();
+        return;
+    }
+
+    if (password.length < 6) {
+        showToast(
+            translations[currentLang]?.passwordTooShort ||
+            "❌ Password must be at least 6 characters",
+            "error"
+        );
+        document.getElementById('importPasswordInput').focus();
+        return;
+    }
+
+    if (!confirmPassword) {
+        showToast(
+            translations[currentLang]?.confirmPassword ||
+            "❌ Please confirm your password",
+            "error"
+        );
+        document.getElementById('importPasswordConfirmInput').focus();
+        return;
+    }
+
+    if (password !== confirmPassword) {
+        showToast(
+            translations[currentLang]?.passwordMismatch ||
+            "❌ Passwords do not match!",
+            "error"
+        );
+        document.getElementById('importPasswordConfirmInput').focus();
+        return;
+    }
+
+    importWalletFromSeed(seed, password);
+
+    document.getElementById('importSeedInput').value = '';
+    document.getElementById('importPasswordInput').value = '';
+    document.getElementById('importPasswordConfirmInput').value = '';
+    document.getElementById('importPasswordMatchMsg').textContent = '';
+    document.getElementById('importPasswordConfirmInput').style.borderColor = '';
+});
     
     document.getElementById('confirmSeedBtn').addEventListener('click', function(e) {
     e.preventDefault();
-    const password = document.getElementById('walletPasswordInput').value;
+    
+    const password        = document.getElementById('walletPasswordInput').value;
+    const confirmPassword = document.getElementById('walletPasswordConfirmInput').value;
+    
     if (!password) {
         showToast(translations[currentLang]?.createPassword || "Please create a password for your wallet", "error");
         document.getElementById('walletPasswordInput').focus();
+        return;
+    }
+    
+    if (password.length < 6) {
+        showToast(translations[currentLang]?.passwordTooShort || "❌ Password must be at least 6 characters", "error");
+        document.getElementById('walletPasswordInput').focus();
+        return;
+    }
+    
+    if (!confirmPassword) {
+        showToast(translations[currentLang]?.confirmPassword || "❌ Please confirm your password", "error");
+        document.getElementById('walletPasswordConfirmInput').focus();
+        return;
+    }
+    
+    if (password !== confirmPassword) {
+        showToast(translations[currentLang]?.passwordMismatch || "❌ Passwords do not match!", "error");
+        document.getElementById('walletPasswordConfirmInput').focus();
         return;
     }
 
@@ -10169,13 +10385,51 @@ function toggleBalanceVisibility() {
     showToast(balanceHidden ? '👁️ Saldo oculto' : '👁️ Saldo visível', 'info');
 }
 
-// Conecta o clique do botão assim que o DOM carregar
-document.addEventListener('DOMContentLoaded', () => {
-    const btn = document.getElementById('toggleBalanceBtn');
-    if (btn) btn.addEventListener('click', toggleBalanceVisibility);
-    applyBalanceVisibility();
-});
+/* ===== VALIDAÇÃO DE CONFIRMAÇÃO DE SENHA ===== */
+function setupPasswordConfirmValidation() {
+  const passInput    = document.getElementById('walletPasswordInput');
+  const confirmInput = document.getElementById('walletPasswordConfirmInput');
+  const msgEl        = document.getElementById('passwordMatchMsg');
 
+  if (!passInput || !confirmInput || !msgEl) return;
+
+  function validate() {
+    const pass    = passInput.value;
+    const confirm = confirmInput.value;
+
+    if (!confirm) {
+      msgEl.textContent = '';
+      msgEl.style.color = '';
+      confirmInput.style.borderColor = '';
+      return;
+    }
+
+    if (pass === confirm) {
+      msgEl.textContent = '✅ Passwords match';
+      msgEl.style.color = '#00ff88';
+      confirmInput.style.borderColor = '#00ff88';
+    } else {
+      msgEl.textContent = '❌ Passwords do not match';
+      msgEl.style.color = '#ff0055';
+      confirmInput.style.borderColor = '#ff0055';
+    }
+  }
+
+  passInput.addEventListener('input', validate);
+  confirmInput.addEventListener('input', validate);
+}
+
+/* ===== INICIALIZAÇÃO (ÚNICO DOMContentLoaded) ===== */
+document.addEventListener('DOMContentLoaded', () => {
+  // Botão de esconder saldo
+  const btn = document.getElementById('toggleBalanceBtn');
+  if (btn) btn.addEventListener('click', toggleBalanceVisibility);
+  applyBalanceVisibility();
+
+  // ✅ Validação de confirmação de senha (AGORA É CHAMADA)
+  setupPasswordConfirmValidation();
+  setupImportPasswordConfirmValidation();
+});
 </script>
 </body>
 </html>
