@@ -3027,22 +3027,36 @@ body.rtl .lang-menu { right: auto; left: 0; transform-origin: top left; }
 <div id="mainDashboard" class="main-dashboard">
   <div class="container">
     <div class="top-bar">
+      
       <div class="logo-area">
         <div class="logo-placeholder">
-  <img src="https://github.com/bicoin01/App-Bradicoin/blob/main/logo-bradicoin.png?raw=true" 
-       alt="BradiCoin" 
-       style="width:100%; height:100%; object-fit:contain; border-radius:0.8rem;">
-</div>
+          <img src="https://github.com/bicoin01/App-Bradicoin/blob/main/logo-small.png?raw=true" 
+               alt="BradiCoin" 
+               width="42" height="42"
+               style="width:100%; height:100%; object-fit:contain; border-radius:0.8rem;"
+               loading="eager" decoding="async">
+        </div>
         <h1 id="dashboardTitle" style="font-size:1.2rem;">BRADICOIN</h1>
-        <span class="network-badge"><i class="fas fa-link"></i> <span id="networkLabel">Mainnet</span></span>
+      </div>
+
+      <div class="top-bar-status">
+        <span class="network-badge">
+          <i class="fas fa-link"></i> <span id="networkLabel">Mainnet</span>
+        </span>
         <span class="notification-dot online" id="networkStatus"></span>
-        <span class="security-badge secure" id="securityBadge"><i class="fas fa-lock"></i> <span id="securityLabel">Secure</span></span>
+        <span class="security-badge secure" id="securityBadge">
+          <i class="fas fa-lock"></i> <span id="securityLabel">Secure</span>
+        </span>
         <span class="notification-bell" id="notificationBell" onclick="toggleNotifications()">
           <i class="fas fa-bell" style="font-size:1rem; color:#ffd700;"></i>
           <span class="badge" id="notifBadge">0</span>
         </span>
-        <span class="tip-badge"><i class="fas fa-heart"></i> <span id="tipsBadgeLabel">Tips</span></span>
+        <span class="tip-badge">
+          <i class="fas fa-heart"></i> <span id="tipsBadgeLabel">Tips</span>
+        </span>
       </div>
+
+    </div>
       <div class="price-ticker">
         <span>BRD/USD <span id="priceDisplay">$10.00</span></span>
         <span>24h <span id="priceChange" style="color:#00ff88;">+2.5%</span></span>
