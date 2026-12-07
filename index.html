@@ -1961,35 +1961,54 @@ body.rtl .lang-menu { right: auto; left: 0; transform-origin: top left; }
     </div>
   
     <div id="importGroup" style="display:none; margin-top:1.5rem;">
-      <div style="display:flex; gap:0.5rem; margin-bottom:0.5rem;">
-        <button id="backToLoginFromImport" class="cyber-btn back small" style="flex:1;"><i class="fas fa-arrow-left"></i> <span id="backImportText">Back</span></button>
-      </div>
-      <textarea id="importSeedInput" class="cyber-input" rows="3" placeholder="Enter your 12-word seed phrase"></textarea>
-      <input type="password" id="importPasswordInput" class="cyber-input" placeholder="Create a password" style="margin-top:0.5rem;">
-      <button id="confirmImportBtn" class="cyber-btn primary" style="margin-top:0.8rem; width:100%;"><i class="fas fa-check"></i> <span id="confirmImportText">Import Wallet</span></button>
-    </div>
-    
-    <div id="unlockGroup" style="display:none; margin-top:1.5rem;">
-      <input type="password" id="unlockPasswordInput" class="cyber-input" placeholder="Enter your wallet password">
-      <div style="display:flex; gap:0.5rem; margin-top:0.5rem;">
-        <input type="text" id="unlock2FAInput" class="cyber-input" placeholder="2FA Code (if enabled)" style="flex:1; font-size:0.6rem;">
-      </div>
-      
-      <div id="biometricContainer" style="display:none; margin:0.5rem 0;">
-        <button id="biometricLoginBtn" class="cyber-btn success" style="width:100%; font-size:0.65rem; padding:0.6rem;">
-          <i class="fas fa-fingerprint" style="font-size:1.2rem;"></i> 
-          <span id="biometricLoginText">🔐 Login with Fingerprint</span>
-        </button>
-        <div style="display:flex; align-items:center; gap:0.5rem; margin-top:0.3rem; justify-content:center;">
-          <span style="font-size:0.45rem; opacity:0.5;">👆 Use your fingerprint or continue with password</span>
-          <span class="biometric-status" id="biometricStatus" style="font-size:0.4rem; color:#00ff88;">● Ready</span>
-        </div>
-      </div>
-      
-      <button id="unlockWalletBtn" class="cyber-btn primary" style="margin-top:0.8rem; width:100%;"><i class="fas fa-unlock-alt"></i> <span id="unlockBtnText">Unlock Wallet</span></button>
-      <p style="font-size:0.55rem; margin-top:0.5rem; opacity:0.6;">🔐 Your keys, your crypto. 2FA available</p>
+  <div style="display:flex; gap:0.5rem; margin-bottom:0.5rem;">
+    <button id="backToLoginFromImport" class="cyber-btn back small" style="flex:1;">
+      <i class="fas fa-arrow-left"></i> <span id="backImportText">Back</span>
+    </button>
+  </div>
+
+  <textarea id="importSeedInput" class="cyber-input" rows="3" placeholder="Enter your 12-word seed phrase"></textarea>
+
+  <input type="password" id="importPasswordInput" class="cyber-input" 
+         placeholder="Create a password" 
+         style="margin-top:0.5rem;"
+         autocomplete="new-password">
+
+  <input type="password" id="importPasswordConfirmInput" class="cyber-input" 
+         placeholder="Confirm your password" 
+         style="margin-top:0.5rem;"
+         autocomplete="new-password">
+
+  <p id="importPasswordMatchMsg" style="font-size:0.6rem; margin:0.2rem 0; min-height:1rem; text-align:left;"></p>
+
+  <button id="confirmImportBtn" class="cyber-btn primary" style="margin-top:0.8rem; width:100%;">
+    <i class="fas fa-check"></i> <span id="confirmImportText">Import Wallet</span>
+  </button>
+</div>
+
+<div id="unlockGroup" style="display:none; margin-top:1.5rem;">
+  <input type="password" id="unlockPasswordInput" class="cyber-input" placeholder="Enter your wallet password">
+  
+  <div style="display:flex; gap:0.5rem; margin-top:0.5rem;">
+    <input type="text" id="unlock2FAInput" class="cyber-input" placeholder="2FA Code (if enabled)" style="flex:1; font-size:0.6rem;">
+  </div>
+  
+  <div id="biometricContainer" style="display:none; margin:0.5rem 0;">
+    <button id="biometricLoginBtn" class="cyber-btn success" style="width:100%; font-size:0.65rem; padding:0.6rem;">
+      <i class="fas fa-fingerprint" style="font-size:1.2rem;"></i> 
+      <span id="biometricLoginText">🔐 Login with Fingerprint</span>
+    </button>
+    <div style="display:flex; align-items:center; gap:0.5rem; margin-top:0.3rem; justify-content:center;">
+      <span style="font-size:0.45rem; opacity:0.5;">👆 Use your fingerprint or continue with password</span>
+      <span class="biometric-status" id="biometricStatus" style="font-size:0.4rem; color:#00ff88;">● Ready</span>
     </div>
   </div>
+  
+  <button id="unlockWalletBtn" class="cyber-btn primary" style="margin-top:0.8rem; width:100%;">
+    <i class="fas fa-unlock-alt"></i> <span id="unlockBtnText">Unlock Wallet</span>
+  </button>
+  
+  <p style="font-size:0.55rem; margin-top:0.5rem; opacity:0.6;">🔐 Your keys, your crypto. 2FA available</p>
 </div>
 
 <!-- ===== SEED PHRASE MODAL ===== -->
@@ -3335,6 +3354,15 @@ body.rtl .lang-menu { right: auto; left: 0; transform-origin: top left; }
 </div>
 
 <script>
+/* ===== PROTEÇÃO XSS ===== */
+function escapeHtml(v) {
+    return String(v ?? '').replace(/[&<>"']/g, c =>
+        ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+function safeImgSrc(src) {
+    return /^data:image\/(png|jpe?g|webp);base64,[A-Za-z0-9+/=]+$/.test(src || '') ? src : '';
+}
+
 // ================================================================
 // ============ CONFIGURAÇÃO DA API — BACKEND =====================
 // ================================================================
@@ -8669,15 +8697,74 @@ if (authToken) {
         document.getElementById('importGroup').style.display = 'block';
     });
     
-    document.getElementById('confirmImportBtn').addEventListener('click', function() {
-        const seed = document.getElementById('importSeedInput').value;
-        const password = document.getElementById('importPasswordInput').value;
-        if (seed && password) {
-            importWalletFromSeed(seed, password);
-        } else {
-            showToast(translations[currentLang]?.enterSeedAndPassword || "Enter seed phrase and password", "error");
-        }
-    });
+   document.getElementById('confirmImportBtn').addEventListener('click', function(e) {
+    e.preventDefault();
+
+    const seed            = document.getElementById('importSeedInput').value.trim();
+    const password        = document.getElementById('importPasswordInput').value;
+    const confirmPassword = document.getElementById('importPasswordConfirmInput').value;
+
+    if (!seed) {
+        showToast(translations[currentLang]?.enterSeed || "❌ Please enter your seed phrase", "error");
+        document.getElementById('importSeedInput').focus();
+        return;
+    }
+
+    const words = seed.split(/\s+/).filter(Boolean);
+    if (words.length !== 12) {
+        showToast(
+            translations[currentLang]?.seedMustHave12Words ||
+            `❌ Seed phrase must have exactly 12 words (you entered ${words.length})`,
+            "error"
+        );
+        document.getElementById('importSeedInput').focus();
+        return;
+    }
+
+    if (!password) {
+        showToast(translations[currentLang]?.createPassword || "❌ Please create a password", "error");
+        document.getElementById('importPasswordInput').focus();
+        return;
+    }
+
+    if (password.length < 6) {
+        showToast(
+            translations[currentLang]?.passwordTooShort ||
+            "❌ Password must be at least 6 characters",
+            "error"
+        );
+        document.getElementById('importPasswordInput').focus();
+        return;
+    }
+
+    if (!confirmPassword) {
+        showToast(
+            translations[currentLang]?.confirmPassword ||
+            "❌ Please confirm your password",
+            "error"
+        );
+        document.getElementById('importPasswordConfirmInput').focus();
+        return;
+    }
+
+    if (password !== confirmPassword) {
+        showToast(
+            translations[currentLang]?.passwordMismatch ||
+            "❌ Passwords do not match!",
+            "error"
+        );
+        document.getElementById('importPasswordConfirmInput').focus();
+        return;
+    }
+
+    importWalletFromSeed(seed, password);
+
+    document.getElementById('importSeedInput').value = '';
+    document.getElementById('importPasswordInput').value = '';
+    document.getElementById('importPasswordConfirmInput').value = '';
+    document.getElementById('importPasswordMatchMsg').textContent = '';
+    document.getElementById('importPasswordConfirmInput').style.borderColor = '';
+});
     
     document.getElementById('confirmSeedBtn').addEventListener('click', function(e) {
     e.preventDefault();
@@ -10266,6 +10353,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // ✅ Validação de confirmação de senha (AGORA É CHAMADA)
   setupPasswordConfirmValidation();
+  setupImportPasswordConfirmValidation();
 });
 </script>
 </body>
