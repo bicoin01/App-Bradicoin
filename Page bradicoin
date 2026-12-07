@@ -2011,6 +2011,22 @@ body.rtl .lang-menu { right: auto; left: 0; transform-origin: top left; }
   <p style="font-size:0.55rem; margin-top:0.5rem; opacity:0.6;">🔐 Your keys, your crypto. 2FA available</p>
 </div>
 
+<p id="walletCounter" style="
+    font-size:0.65rem; 
+    color:#00f2ff; 
+    margin-top:1.5rem; 
+    padding:0.4rem 1rem;
+    border:1px solid #00f2ff44;
+    border-radius:1rem;
+    background:rgba(0,242,255,0.05);
+    display:inline-block;
+    font-family:'Orbitron',monospace;
+    box-shadow:0 0 12px rgba(0,242,255,0.15);
+    text-shadow:0 0 8px rgba(0,242,255,0.5);
+">
+    🌐 <span id="walletCountNumber" style="font-weight:700;">---</span> wallets created
+</p>
+
 <!-- ===== SEED PHRASE MODAL ===== -->
 <div id="seedModal" class="modal-overlay">
   <div class="modal-content">
@@ -10419,6 +10435,52 @@ function setupPasswordConfirmValidation() {
   confirmInput.addEventListener('input', validate);
 }
 
+  // ===== CONTADOR GLOBAL DE CARTEIRAS =====
+  function updateWalletCounter(count) {
+      if (count === null || count === undefined) return;
+      const formatted = Number(count).toLocaleString();
+      const loginEl = document.getElementById('walletCountNumber');
+      const dashEl  = document.getElementById('walletCountNumberDashboard');
+      if (loginEl) loginEl.textContent = formatted;
+      if (dashEl)  dashEl.textContent  = formatted;
+  }
+
+  async function fetchWalletCount() {
+      try {
+          const res = await fetch(`${API_URL}/wallets/count`, {
+              headers: { 'Accept': 'application/json' }
+          });
+          if (!res.ok) return;
+          const data = await res.json();
+          if (data.success) updateWalletCounter(data.count);
+      } catch (err) {
+          console.warn('Contador de carteiras indisponível:', err);
+      }
+  }
+
+  function connectWalletCounterSocket() {
+      if (typeof io === 'undefined') return;
+
+      const counterSocket = (typeof socket !== 'undefined' && socket)
+          ? socket
+          : io(API_BASE, { transports: ['websocket', 'polling'] });
+
+      counterSocket.on('walletCountUpdated', (data) => {
+          if (data && typeof data.count === 'number') {
+              updateWalletCounter(data.count);
+          }
+      });
+
+      counterSocket.on('connect', () => {
+          console.log('✅ Contador em tempo real conectado');
+      });
+
+      counterSocket.on('connect_error', (err) => {
+          console.warn('⚠️ Socket do contador falhou:', err.message);
+          fetchWalletCount();
+      });
+  }
+
 /* ===== INICIALIZAÇÃO (ÚNICO DOMContentLoaded) ===== */
 document.addEventListener('DOMContentLoaded', () => {
   // Botão de esconder saldo
@@ -10429,7 +10491,11 @@ document.addEventListener('DOMContentLoaded', () => {
   // ✅ Validação de confirmação de senha (AGORA É CHAMADA)
   setupPasswordConfirmValidation();
   setupImportPasswordConfirmValidation();
+
+  fetchWalletCount();
+  connectWalletCounterSocket();  
 });
+
 </script>
 </body>
 </html>
